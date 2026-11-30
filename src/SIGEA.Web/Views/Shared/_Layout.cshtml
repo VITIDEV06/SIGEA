@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="SIGEA - Sistema de Gestión de Eventos Académicos y Certificación Digital" />
+    <title>@ViewData["Title"] · SIGEA</title>
+    <link rel="icon" href="~/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="~/assets/branding/favicon-32.png" />
+    <link rel="apple-touch-icon" href="~/assets/branding/apple-touch-icon.png" />
+    <meta name="theme-color" content="#0B1A3A" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    @{
+        var ruta = ViewContext.RouteData.Values;
+        string Activo(string controlador, string? accion = null) =>
+            string.Equals(ruta["controller"]?.ToString(), controlador, StringComparison.OrdinalIgnoreCase)
+            && (accion is null || string.Equals(ruta["action"]?.ToString(), accion, StringComparison.OrdinalIgnoreCase)) ? "active" : "";
+    }
+    <header class="sticky-top">
+        <nav class="navbar navbar-expand-lg nav-publica py-2">
+            <div class="container">
+                <a class="marca" asp-controller="Home" asp-action="Index" asp-area="" aria-label="SIGEA · Inicio">
+                    <img src="~/assets/branding/sigea-compact.png" class="marca-img" width="177" height="56" alt="SIGEA" />
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPublico" aria-controls="menuPublico" aria-expanded="false" aria-label="Menú">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="menuPublico">
+                    <ul class="navbar-nav mx-auto gap-lg-1">
+                        <li class="nav-item"><a class="nav-link @Activo("Home", "Index")" asp-area="" asp-controller="Home" asp-action="Index"><i class="bi bi-house me-1"></i>Inicio</a></li>
+                        <li class="nav-item"><a class="nav-link @Activo("Home", "Eventos")" asp-area="" asp-controller="Home" asp-action="Eventos"><i class="bi bi-calendar-event me-1"></i>Eventos</a></li>
+                        <li class="nav-item"><a class="nav-link @Activo("Verificar")" asp-area="" asp-controller="Verificar" asp-action="Index"><i class="bi bi-patch-check me-1"></i>Verificar certificado</a></li>
+                        <li class="nav-item"><a class="nav-link @Activo("Home", "Acerca")" asp-area="" asp-controller="Home" asp-action="Acerca"><i class="bi bi-info-circle me-1"></i>Acerca de</a></li>
+                    </ul>
+                    <div class="d-flex gap-2 align-items-center">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <div class="dropdown">
+                                <button class="btn btn-light border dropdown-toggle d-flex align-items-center gap-2" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <span class="avatar avatar-sm">@UI.Iniciales(User.Identity!.Name ?? "U")</span>
+                                    <span class="d-none d-xl-inline">@User.Identity.Name</span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow">
+                                    @if (User.EsParticipante())
+                                    {
+                                        <li><a class="dropdown-item" asp-area="" asp-controller="Portal" asp-action="Index"><i class="bi bi-ticket-perforated me-2"></i>Mis eventos</a></li>
+                                        <li><a class="dropdown-item" asp-area="" asp-controller="Portal" asp-action="Perfil"><i class="bi bi-person me-2"></i>Mi perfil</a></li>
+                                    }
+                                    else
+                                    {
+                                        <li><a class="dropdown-item" asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2 me-2"></i>Panel administrativo</a></li>
+                                    }
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="Cuenta" asp-action="CambiarPassword"><i class="bi bi-key me-2"></i>Cambiar contraseña</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li>
+                                        <form asp-area="" asp-controller="Cuenta" asp-action="Logout" method="post">
+                                            <button class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Cerrar sesión</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
+                        }
+                        else
+                        {
+                            <a class="btn btn-light border" asp-area="" asp-controller="Cuenta" asp-action="Login"><i class="bi bi-box-arrow-in-right me-1"></i>Ingresar</a>
+                            <a class="btn btn-primary" asp-area="" asp-controller="Cuenta" asp-action="Registro">Registrarme</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <partial name="_Alertas" />
+
+    <main>
+        @RenderBody()
+    </main>
+
+    @if (ViewData["SinFooter"] is not true)
+    {
+        <footer class="footer">
+            <div class="container">
+                <div class="row g-4">
+                    <div class="col-lg-5">
+                        <img src="~/assets/branding/sigea-compact.png" class="marca-img mb-3" width="177" height="56" alt="SIGEA" />
+                        <p class="small mb-0">Sistema de Gestión de Eventos Académicos y Certificación Digital: inscripción, asistencia con QR
+                            y certificados con firma digital verificable.</p>
+                    </div>
+                    <div class="col-6 col-lg-2">
+                        <h6>Sitio</h6>
+                        <ul class="list-unstyled small">
+                            <li><a asp-area="" asp-controller="Home" asp-action="Eventos">Eventos</a></li>
+                            <li><a asp-area="" asp-controller="Verificar" asp-action="Index">Verificar certificado</a></li>
+                            <li><a asp-area="" asp-controller="Home" asp-action="Acerca">Acerca de</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-6 col-lg-2">
+                        <h6>Cuenta</h6>
+                        <ul class="list-unstyled small">
+                            <li><a asp-area="" asp-controller="Cuenta" asp-action="Login">Ingresar</a></li>
+                            <li><a asp-area="" asp-controller="Cuenta" asp-action="Registro">Registrarme</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-lg-3">
+                        <h6>Contacto</h6>
+                        <ul class="list-unstyled small">
+                            <li><i class="bi bi-envelope me-2"></i>eventos@sigea.local</li>
+                            <li><i class="bi bi-github me-2"></i><a href="https://github.com/VITIDEV06/SIGEA" target="_blank" rel="noopener">Código fuente</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <hr class="border-secondary" />
+                <div class="d-flex flex-wrap justify-content-between small">
+                    <span>&copy; @DateTime.Now.Year SIGEA · Desarrollado por <a href="https://github.com/VITIDEV06" target="_blank" rel="noopener">Victor Montes</a></span>
+                    <span><i class="bi bi-shield-check me-1"></i>Protegido según OWASP · Certificados con firma RSA-2048</span>
+                </div>
+            </div>
+        </footer>
+    }
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

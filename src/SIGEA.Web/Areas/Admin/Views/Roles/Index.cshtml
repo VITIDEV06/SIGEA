@@ -1,0 +1,43 @@
+@model List<Rol>
+@{
+    ViewData["Title"] = "Roles y permisos";
+}
+<div class="page-head">
+    <div><h1>Roles y permisos</h1><div class="text-muted">Cada rol tiene acceso a uno o varios módulos (alcance). El Administrador tiene control total.</div></div>
+    <a asp-action="Crear" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Nuevo rol</a>
+</div>
+<div class="row g-3">
+    @foreach (var r in Model)
+    {
+        <div class="col-md-6 col-xl-4">
+            <div class="card h-100 @(r.Activo ? "" : "opacity-50")">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <h5 class="mb-0">@r.Nombre</h5>
+                            <div class="small text-muted">@r.Usuarios.Count usuario(s)</div>
+                        </div>
+                        <div class="d-flex gap-1">
+                            @if (r.EsSistema) { <span class="badge text-bg-light border"><i class="bi bi-lock me-1"></i>Sistema</span> }
+                            <span class="badge @(r.Activo ? "text-bg-success" : "text-bg-secondary")">@(r.Activo ? "Activo" : "Inactivo")</span>
+                        </div>
+                    </div>
+                    <p class="small text-muted">@r.Descripcion</p>
+                    <div class="d-flex flex-wrap gap-1 mb-3">
+                        @if (r.EsParticipante) { <span class="chip"><i class="bi bi-person"></i>Portal del participante</span> }
+                        @foreach (var p in r.Permisos.OrderBy(p => p.Modulo)) { <span class="chip"><i class="bi @UI.Icono(p.Modulo)"></i>@p.Modulo.Nombre()</span> }
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a asp-action="Editar" asp-route-id="@r.Id" class="btn btn-sm btn-light border"><i class="bi bi-pencil me-1"></i>Editar</a>
+                        @if (!r.EsSistema)
+                        {
+                            <form asp-action="Estado" asp-route-id="@r.Id" asp-route-activo="@(!r.Activo)" method="post" data-confirmar="¿Confirma el cambio de estado del rol?">
+                                <button class="btn btn-sm @(r.Activo ? "btn-outline-danger" : "btn-outline-success")">@(r.Activo ? "Desactivar" : "Activar")</button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

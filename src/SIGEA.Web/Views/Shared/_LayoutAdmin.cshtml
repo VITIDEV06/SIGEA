@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · Panel SIGEA</title>
+    <link rel="icon" href="~/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="~/assets/branding/favicon-32.png" />
+    <link rel="apple-touch-icon" href="~/assets/branding/apple-touch-icon.png" />
+    <meta name="theme-color" content="#0B1A3A" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    @{
+        var controlador = ViewContext.RouteData.Values["controller"]?.ToString();
+        (Modulo Modulo, string Controlador, string Texto)[] menu =
+        [
+            (Modulo.Dashboard, "Dashboard", "Dashboard"),
+            (Modulo.Eventos, "Eventos", "Eventos"),
+            (Modulo.Asistencia, "Asistencia", "Check-in QR"),
+            (Modulo.Certificados, "Certificados", "Certificados"),
+            (Modulo.Participantes, "Participantes", "Participantes"),
+            (Modulo.Ponentes, "Ponentes", "Ponentes"),
+            (Modulo.Categorias, "Categorias", "Categorías"),
+            (Modulo.Reportes, "Reportes", "Reportes"),
+        ];
+        (Modulo Modulo, string Controlador, string Texto)[] seguridad =
+        [
+            (Modulo.Usuarios, "Usuarios", "Usuarios"),
+            (Modulo.Roles, "Roles", "Roles y permisos"),
+            (Modulo.Auditoria, "Auditoria", "Auditoría y errores"),
+        ];
+    }
+    <div class="admin">
+        <aside class="sidebar">
+            <a class="marca" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                <img src="~/assets/branding/sigea-compact.png" class="marca-img" width="177" height="56" alt="SIGEA" />
+                <small class="marca-sub">Panel administrativo</small>
+            </a>
+            <div class="sidebar-seccion">Gestión</div>
+            <nav class="nav flex-column">
+                @foreach (var m in menu.Where(x => User.Puede(x.Modulo)))
+                {
+                    <a class="nav-link @(controlador == m.Controlador || (m.Controlador == "Eventos" && controlador == "Inscripciones") ? "active" : "")"
+                       asp-area="Admin" asp-controller="@m.Controlador" asp-action="Index"><i class="bi @UI.Icono(m.Modulo)"></i>@m.Texto</a>
+                }
+            </nav>
+            @if (seguridad.Any(x => User.Puede(x.Modulo)))
+            {
+                <div class="sidebar-seccion">Seguridad</div>
+                <nav class="nav flex-column">
+                    @foreach (var m in seguridad.Where(x => User.Puede(x.Modulo)))
+                    {
+                        <a class="nav-link @(controlador == m.Controlador ? "active" : "")" asp-area="Admin" asp-controller="@m.Controlador" asp-action="Index"><i class="bi @UI.Icono(m.Modulo)"></i>@m.Texto</a>
+                    }
+                </nav>
+            }
+            <div class="sidebar-seccion">Sitio</div>
+            <nav class="nav flex-column">
+                <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index"><i class="bi bi-globe2"></i>Página pública (HOME)</a>
+                <a class="nav-link" asp-area="" asp-controller="Verificar" asp-action="Index"><i class="bi bi-patch-check"></i>Verificar certificado</a>
+            </nav>
+            <div class="sidebar-pie">
+                <i class="bi bi-shield-lock me-1"></i>Sesión segura · @User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value
+            </div>
+        </aside>
+
+        <div class="admin-main">
+            <header class="topbar">
+                <div class="d-flex align-items-center gap-2">
+                    <button class="btn btn-light border d-lg-none btn-icon" data-toggle-sidebar aria-label="Menú"><i class="bi bi-list"></i></button>
+                    <a class="btn btn-light border btn-sm" asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-house-door me-1"></i>Inicio</a>
+                    <span class="text-muted small d-none d-md-inline ms-2">@UI.FechaLarga(DateTime.Now)</span>
+                </div>
+                <div class="dropdown">
+                    <button class="btn btn-light border dropdown-toggle d-flex align-items-center gap-2" data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="avatar avatar-sm">@UI.Iniciales(User.Identity?.Name ?? "U")</span>
+                        <span class="text-start lh-sm d-none d-sm-block">
+                            <span class="d-block fw-semibold small">@User.Identity?.Name</span>
+                            <span class="d-block text-muted" style="font-size:.72rem">@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value</span>
+                        </span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow">
+                        <li><a class="dropdown-item" asp-area="" asp-controller="Cuenta" asp-action="CambiarPassword"><i class="bi bi-key me-2"></i>Cambiar contraseña</a></li>
+                        <li><hr class="dropdown-divider" /></li>
+                        <li>
+                            <form asp-area="" asp-controller="Cuenta" asp-action="Logout" method="post">
+                                <button class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Cerrar sesión</button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </header>
+
+            <partial name="_Alertas" />
+
+            <main class="admin-contenido">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

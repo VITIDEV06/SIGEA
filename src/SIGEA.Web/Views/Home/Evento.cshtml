@@ -1,0 +1,129 @@
+@model EventoPublicoVm
+@{
+    var ev = Model.Evento;
+    ViewData["Title"] = ev.Titulo;
+    var imagenes = ev.Imagenes.OrderByDescending(i => i.EsPrincipal).ThenBy(i => i.Orden).ToList();
+    var abierto = ev.Estado is EstadoEvento.Publicado or EstadoEvento.EnCurso && ev.FechaFin > DateTime.Now;
+    var mia = Model.MiInscripcion;
+    var tieneInscripcion = mia is not null && mia.Estado != EstadoInscripcion.Cancelada;
+}
+<div class="container py-5">
+    <nav class="migas mb-3 small"><a asp-action="Eventos"><i class="bi bi-arrow-left me-1"></i>Volver a eventos</a></nav>
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="galeria-principal mb-3">
+                <img id="imgPrincipal" src="@(imagenes.FirstOrDefault()?.Ruta ?? "/assets/branding/nexo-icon.png")" alt="@ev.Titulo" />
+            </div>
+            @if (imagenes.Count > 1)
+            {
+                <div class="row g-2 galeria-thumbs mb-4">
+                    @foreach (var (img, i) in imagenes.Select((img, i) => (img, i)))
+                    {
+                        <div class="col-3 col-md-2">
+                            <img src="@img.ThumbRuta" data-grande="@img.Ruta" data-galeria="#imgPrincipal" class="@(i == 0 ? "active" : "")" alt="Imagen @(i + 1) del evento" />
+                        </div>
+                    }
+                </div>
+            }
+
+            <span class="badge mb-2" style="background:@ev.Categoria?.Color"><i class="bi @ev.Categoria?.Icono me-1"></i>@ev.Categoria?.Nombre</span>
+            <span class="badge @UI.Badge(ev.Estado) mb-2">@ev.Estado.Nombre()</span>
+            <h1 class="h2 mb-3">@ev.Titulo</h1>
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="mb-3">Descripción</h5>
+                    <p class="mb-0" style="white-space:pre-line">@ev.Descripcion</p>
+                </div>
+            </div>
+
+            @if (ev.Ponentes.Count > 0)
+            {
+                <h5 class="mb-3">Ponentes</h5>
+                <div class="row g-3">
+                    @foreach (var ep in ev.Ponentes)
+                    {
+                        var p = ep.Ponente!;
+                        <div class="col-md-6">
+                            <div class="card h-100">
+                                <div class="card-body ponente-mini">
+                                    @if (p.FotoThumbRuta is not null)
+                                    {
+                                        <img src="@p.FotoThumbRuta" class="avatar" alt="@p.NombreCompleto" />
+                                    }
+                                    else
+                                    {
+                                        <span class="avatar">@UI.Iniciales(p.NombreCompleto)</span>
+                                    }
+                                    <div>
+                                        <div class="fw-bold">@p.NombreCompleto</div>
+                                        <div class="small text-muted">@p.Especialidad · @p.Institucion</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card sticky-panel">
+                <div class="card-body p-4">
+                    <dl class="dl-datos mb-2">
+                        <dt>Fecha y hora</dt><dd><i class="bi bi-calendar3 me-2 text-primary"></i>@UI.Rango(ev.FechaInicio, ev.FechaFin)</dd>
+                        <dt>Modalidad</dt><dd><i class="bi @UI.Icono(ev.Modalidad) me-2 text-primary"></i>@ev.Modalidad.Nombre()</dd>
+                        @if (ev.Lugar is not null)
+                        {
+                            <dt>Lugar</dt><dd><i class="bi bi-geo-alt me-2 text-primary"></i>@ev.Lugar</dd>
+                        }
+                        <dt>Certificado</dt><dd><i class="bi bi-award me-2 text-primary"></i>@ev.HorasAcademicas horas académicas</dd>
+                        <dt>Cupos disponibles</dt>
+                        <dd>
+                            @if (Model.CuposDisponibles > 0)
+                            {
+                                <span class="text-success"><i class="bi bi-people me-2"></i>@Model.CuposDisponibles de @ev.Cupo</span>
+                            }
+                            else
+                            {
+                                <span class="text-warning"><i class="bi bi-hourglass-split me-2"></i>Cupo lleno — lista de espera</span>
+                            }
+                        </dd>
+                    </dl>
+
+                    @if (ev.Estado == EstadoEvento.Cancelado)
+                    {
+                        <div class="alert alert-danger mb-0"><strong>Evento cancelado.</strong> @ev.MotivoCancelacion</div>
+                    }
+                    else if (tieneInscripcion)
+                    {
+                        <div class="alert alert-success">
+                            <i class="bi bi-check-circle me-1"></i>Usted está inscrito(a): <span class="badge @UI.Badge(mia!.Estado)">@mia.Estado.Nombre()</span>
+                        </div>
+                        <a asp-controller="Portal" asp-action="Entrada" asp-route-id="@mia.Id" class="btn btn-primary w-100"><i class="bi bi-ticket-perforated me-2"></i>Ver mi entrada QR</a>
+                    }
+                    else if (!abierto)
+                    {
+                        <div class="alert alert-secondary mb-0">Este evento no admite inscripciones.</div>
+                    }
+                    else if (User.EsParticipante())
+                    {
+                        <form asp-controller="Portal" asp-action="Inscribirse" asp-route-eventoId="@ev.Id" method="post">
+                            <button class="btn btn-primary btn-lg w-100">
+                                <i class="bi bi-pencil-square me-2"></i>@(Model.CuposDisponibles > 0 ? "Inscribirme" : "Unirme a la lista de espera")
+                            </button>
+                        </form>
+                    }
+                    else if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <div class="alert alert-info mb-0 small">Está conectado como personal administrativo. Las inscripciones se realizan con una cuenta de participante.</div>
+                    }
+                    else
+                    {
+                        <a asp-controller="Cuenta" asp-action="Login" asp-route-returnUrl="@Context.Request.Path" class="btn btn-primary btn-lg w-100 mb-2">Ingresar para inscribirme</a>
+                        <a asp-controller="Cuenta" asp-action="Registro" class="btn btn-light border w-100">Crear una cuenta</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

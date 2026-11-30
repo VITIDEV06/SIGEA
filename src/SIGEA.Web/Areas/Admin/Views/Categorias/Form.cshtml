@@ -1,0 +1,36 @@
+@model CategoriaDto
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Nueva categoría" : "Editar categoría";
+    string[] iconos = ["bi-mic", "bi-tools", "bi-journal-bookmark", "bi-people", "bi-camera-video", "bi-code-slash", "bi-easel", "bi-lightbulb", "bi-trophy", "bi-globe2", "bi-cpu", "bi-book"];
+}
+<div class="page-head">
+    <div><nav class="migas small"><a asp-action="Index"><i class="bi bi-arrow-left me-1"></i>Categorías</a></nav><h1>@ViewData["Title"]</h1></div>
+</div>
+<div class="card" style="max-width:760px">
+    <div class="card-body p-4">
+        <form asp-action="Guardar" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <input type="hidden" asp-for="Id" />
+            <div class="row g-3">
+                <div class="col-md-8"><label asp-for="Nombre" class="form-label"></label><input asp-for="Nombre" class="form-control" /><span asp-validation-for="Nombre"></span></div>
+                <div class="col-md-4"><label asp-for="Color" class="form-label"></label><input asp-for="Color" type="color" class="form-control form-control-color w-100" /><span asp-validation-for="Color"></span></div>
+                <div class="col-12"><label asp-for="Descripcion" class="form-label"></label><input asp-for="Descripcion" class="form-control" /></div>
+                <div class="col-12">
+                    <label asp-for="Icono" class="form-label"></label>
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var i in iconos)
+                        {
+                            <input type="radio" class="btn-check" name="Icono" id="ic-@i" value="@i" checked="@(Model.Icono == i)" />
+                            <label class="btn btn-outline-primary fs-5" for="ic-@i" title="@i"><i class="bi @i"></i></label>
+                        }
+                    </div>
+                    <span asp-validation-for="Icono"></span>
+                </div>
+            </div>
+            <div class="d-flex gap-2 mt-4">
+                <button class="btn btn-primary"><i class="bi bi-save me-1"></i>Guardar</button>
+                <a asp-action="Index" class="btn btn-light border">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>

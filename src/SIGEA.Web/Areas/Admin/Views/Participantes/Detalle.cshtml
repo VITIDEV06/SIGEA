@@ -1,0 +1,66 @@
+@model Participante
+@{
+    ViewData["Title"] = Model.NombreCompleto;
+    var ins = Model.Inscripciones.OrderByDescending(i => i.Evento!.FechaInicio).ToList();
+    var horas = ins.Where(i => i.Certificado is { Revocado: false }).Sum(i => i.Evento!.HorasAcademicas);
+}
+<div class="page-head">
+    <div><nav class="migas small"><a asp-action="Index"><i class="bi bi-arrow-left me-1"></i>Participantes</a></nav><h1>@Model.NombreCompleto</h1></div>
+</div>
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="card mb-3">
+            <div class="card-body text-center p-4">
+                <span class="avatar avatar-lg mx-auto mb-3">@UI.Iniciales(Model.NombreCompleto)</span>
+                <h2 class="h5 mb-0">@Model.NombreCompleto</h2>
+                <div class="text-muted small">@Model.Tipo.Nombre()</div>
+            </div>
+            <div class="card-body border-top">
+                <dl class="dl-datos mb-0">
+                    <dt>Cédula</dt><dd><code>@Model.Cedula</code></dd>
+                    <dt>Correo</dt><dd>@Model.Usuario?.Correo</dd>
+                    <dt>Teléfono</dt><dd>@(Model.Telefono ?? "—")</dd>
+                    <dt>Institución</dt><dd>@(Model.Institucion ?? "—")</dd>
+                    <dt>Sexo</dt><dd>@Model.Sexo.Nombre()</dd>
+                    @if (Model.FechaNacimiento.HasValue) { <dt>Nacimiento</dt><dd>@UI.Fecha(Model.FechaNacimiento.Value)</dd> }
+                    <dt>Registrado</dt><dd>@UI.FechaHora(Model.FechaCreacion)</dd>
+                    @if (Model.Usuario?.UltimoAcceso is DateTime ua) { <dt>Último acceso</dt><dd>@UI.FechaHora(ua)</dd> }
+                </dl>
+            </div>
+        </div>
+        <div class="row g-2">
+            <div class="col-4"><div class="card kpi p-2 text-center d-block"><div class="kpi-valor">@ins.Count(i => i.Estado != EstadoInscripcion.Cancelada)</div><div class="kpi-label">Inscripciones</div></div></div>
+            <div class="col-4"><div class="card kpi p-2 text-center d-block"><div class="kpi-valor">@ins.Count(i => i.Estado == EstadoInscripcion.Asistio)</div><div class="kpi-label">Asistencias</div></div></div>
+            <div class="col-4"><div class="card kpi p-2 text-center d-block"><div class="kpi-valor">@horas</div><div class="kpi-label">Horas cert.</div></div></div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card table-card">
+            <div class="card-header">Historial de participación</div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr><th>Evento</th><th>Fecha</th><th>Estado</th><th>Certificado</th></tr></thead>
+                    <tbody>
+                        @if (ins.Count == 0) { <tr><td colspan="4"><div class="vacio"><i class="bi bi-calendar-x"></i>Sin inscripciones</div></td></tr> }
+                        @foreach (var i in ins)
+                        {
+                            <tr>
+                                <td><a asp-controller="Eventos" asp-action="Detalle" asp-route-id="@i.EventoId">@i.Evento!.Titulo</a><div class="small text-muted">@i.Evento!.HorasAcademicas h académicas</div></td>
+                                <td class="small">@UI.Fecha(i.Evento!.FechaInicio)</td>
+                                <td><span class="badge @UI.Badge(i.Estado)">@i.Estado.Nombre()</span></td>
+                                <td class="small">
+                                    @if (i.Certificado is not null)
+                                    {
+                                        <a asp-area="" asp-controller="Verificar" asp-action="Index" asp-route-folio="@i.Certificado.Folio" target="_blank"><code>@i.Certificado.Folio</code></a>
+                                        @if (i.Certificado.Revocado) { <span class="badge text-bg-danger ms-1">Revocado</span> }
+                                    }
+                                    else { <span class="text-muted">—</span> }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

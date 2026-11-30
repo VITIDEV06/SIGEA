@@ -1,0 +1,37 @@
+@model Paginado<ErrorLog>
+@{
+    ViewData["Title"] = "Registro de errores";
+}
+<div class="page-head">
+    <div><nav class="migas small"><a asp-action="Index"><i class="bi bi-arrow-left me-1"></i>Auditoría</a></nav><h1>Registro de errores</h1><div class="text-muted">Evidencia de las excepciones no controladas. Al usuario solo se le muestra el código de referencia.</div></div>
+    <form asp-action="ProbarError" method="post" data-confirmar="Se lanzará una excepción a propósito para demostrar el control de errores. ¿Continuar?">
+        <button class="btn btn-outline-danger"><i class="bi bi-lightning me-1"></i>Generar error de prueba</button>
+    </form>
+</div>
+<form method="get" class="filtros row g-2 align-items-end">
+    <div class="col-md-10"><label class="form-label">Buscar</label><input name="buscar" value="@ViewBag.Buscar" class="form-control" placeholder="Referencia, tipo, mensaje o ruta" maxlength="80" /></div>
+    <div class="col-md-2 d-grid"><button class="btn btn-primary"><i class="bi bi-search me-1"></i>Buscar</button></div>
+</form>
+<div class="card table-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead><tr><th>Referencia</th><th>Fecha</th><th>Tipo</th><th>Mensaje</th><th>Ruta</th><th>Usuario</th><th></th></tr></thead>
+            <tbody>
+                @if (Model.Items.Count == 0) { <tr><td colspan="7"><div class="vacio"><i class="bi bi-emoji-smile"></i>No hay errores registrados</div></td></tr> }
+                @foreach (var e in Model.Items)
+                {
+                    <tr>
+                        <td><code>@e.Referencia</code></td>
+                        <td class="small text-nowrap">@UI.FechaHora(e.Fecha)</td>
+                        <td class="small">@e.Tipo.Split('.').Last()</td>
+                        <td class="small">@UI.Recortar(e.Mensaje, 70)</td>
+                        <td class="small"><span class="badge text-bg-light border">@e.Metodo</span> @e.Ruta</td>
+                        <td class="small">@(e.Usuario ?? "Anónimo")<div class="text-muted">@e.Ip</div></td>
+                        <td class="text-end"><a asp-action="Error" asp-route-id="@e.Id" class="btn btn-sm btn-light border" title="Ver detalle"><i class="bi bi-eye"></i></a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <partial name="_Paginacion" model="Model" />
+</div>

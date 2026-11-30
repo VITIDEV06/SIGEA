@@ -1,0 +1,44 @@
+@model PonenteDto
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Nuevo ponente" : "Editar ponente";
+}
+<div class="page-head">
+    <div><nav class="migas small"><a asp-action="Index"><i class="bi bi-arrow-left me-1"></i>Ponentes</a></nav><h1>@ViewData["Title"]</h1></div>
+</div>
+<div class="card" style="max-width:900px">
+    <div class="card-body p-4">
+        <form asp-action="Guardar" method="post" enctype="multipart/form-data" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="FotoThumbRuta" />
+            <div class="row g-4">
+                <div class="col-md-3 text-center">
+                    <div id="previewFoto" class="row g-2 justify-content-center mb-2">
+                        @if (Model.FotoThumbRuta is not null) { <div class="col-12"><img src="@Model.FotoThumbRuta" class="img-fluid rounded-circle border" alt="Foto actual" /></div> }
+                        else { <div class="col-12"><span class="avatar avatar-lg mx-auto"><i class="bi bi-person"></i></span></div> }
+                    </div>
+                    <label class="btn btn-light border btn-sm w-100">
+                        <i class="bi bi-camera me-1"></i>Elegir foto
+                        <input type="file" name="foto" accept=".jpg,.jpeg,.png,.webp" class="d-none" data-preview="#previewFoto" />
+                    </label>
+                    <div class="form-text">JPG, PNG o WEBP · máx. 4 MB. Se genera una miniatura de 240×240.</div>
+                </div>
+                <div class="col-md-9">
+                    <div class="row g-3">
+                        <div class="col-md-6"><label asp-for="Nombre" class="form-label"></label><input asp-for="Nombre" class="form-control" /><span asp-validation-for="Nombre"></span></div>
+                        <div class="col-md-6"><label asp-for="Apellido" class="form-label"></label><input asp-for="Apellido" class="form-control" /><span asp-validation-for="Apellido"></span></div>
+                        <div class="col-md-6"><label asp-for="Correo" class="form-label"></label><input asp-for="Correo" class="form-control" /><span asp-validation-for="Correo"></span></div>
+                        <div class="col-md-6"><label asp-for="Especialidad" class="form-label"></label><input asp-for="Especialidad" class="form-control" /></div>
+                        <div class="col-12"><label asp-for="Institucion" class="form-label"></label><input asp-for="Institucion" class="form-control" /></div>
+                        <div class="col-12"><label asp-for="Biografia" class="form-label"></label><textarea asp-for="Biografia" rows="4" class="form-control"></textarea></div>
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex gap-2 mt-4">
+                <button class="btn btn-primary"><i class="bi bi-save me-1"></i>Guardar</button>
+                <a asp-action="Index" class="btn btn-light border">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

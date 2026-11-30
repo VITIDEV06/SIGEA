@@ -1,0 +1,33 @@
+@model IPaginacion
+@* Paginación reutilizable (DRY): conserva todos los filtros de la URL y solo cambia "pagina". *@
+@{
+    string Url(int p)
+    {
+        var q = Context.Request.Query.Where(kv => !string.Equals(kv.Key, "pagina", StringComparison.OrdinalIgnoreCase))
+            .ToDictionary(kv => kv.Key, kv => kv.Value.ToString());
+        q["pagina"] = p.ToString();
+        return Context.Request.Path + Microsoft.AspNetCore.Http.QueryString.Create(q!).ToString();
+    }
+    var desde = Model.TotalRegistros == 0 ? 0 : (Model.Pagina - 1) * Model.TamanoPagina + 1;
+    var hasta = Math.Min(Model.Pagina * Model.TamanoPagina, Model.TotalRegistros);
+    var inicio = Math.Max(1, Model.Pagina - 2);
+    var fin = Math.Min(Model.TotalPaginas, inicio + 4);
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 px-3 py-3">
+    <span class="text-muted small">Mostrando <strong>@desde–@hasta</strong> de <strong>@Model.TotalRegistros</strong> registros</span>
+    @if (Model.TotalPaginas > 1)
+    {
+        <nav aria-label="Paginación">
+            <ul class="pagination pagination-sm">
+                <li class="page-item @(Model.Pagina <= 1 ? "disabled" : "")"><a class="page-link" href="@Url(1)" aria-label="Primera"><i class="bi bi-chevron-double-left"></i></a></li>
+                <li class="page-item @(Model.Pagina <= 1 ? "disabled" : "")"><a class="page-link" href="@Url(Model.Pagina - 1)" aria-label="Anterior"><i class="bi bi-chevron-left"></i></a></li>
+                @for (var p = inicio; p <= fin; p++)
+                {
+                    <li class="page-item @(p == Model.Pagina ? "active" : "")"><a class="page-link" href="@Url(p)">@p</a></li>
+                }
+                <li class="page-item @(Model.Pagina >= Model.TotalPaginas ? "disabled" : "")"><a class="page-link" href="@Url(Model.Pagina + 1)" aria-label="Siguiente"><i class="bi bi-chevron-right"></i></a></li>
+                <li class="page-item @(Model.Pagina >= Model.TotalPaginas ? "disabled" : "")"><a class="page-link" href="@Url(Model.TotalPaginas)" aria-label="Última"><i class="bi bi-chevron-double-right"></i></a></li>
+            </ul>
+        </nav>
+    }
+</div>

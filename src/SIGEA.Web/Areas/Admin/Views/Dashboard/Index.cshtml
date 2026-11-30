@@ -1,0 +1,92 @@
+@model ResumenDashboard
+@{
+    ViewData["Title"] = "Dashboard";
+    var datos = System.Text.Json.JsonSerializer.Serialize(new
+    {
+        categorias = new { etiquetas = Model.InscripcionesPorCategoria.Etiquetas, valores = Model.InscripcionesPorCategoria.Valores, colores = Model.InscripcionesPorCategoria.Colores },
+        meses = new { etiquetas = Model.InscripcionesPorMes.Etiquetas, valores = Model.InscripcionesPorMes.Valores },
+        tipos = new { etiquetas = Model.ParticipantesPorTipo.Etiquetas, valores = Model.ParticipantesPorTipo.Valores },
+        satisfaccion = new { etiquetas = Model.Satisfaccion.Etiquetas, valores = Model.Satisfaccion.Valores, colores = Model.Satisfaccion.Colores },
+        top = new { etiquetas = Model.TopEventos.Etiquetas, valores = Model.TopEventos.Valores },
+        sexo = new { etiquetas = Model.ParticipantesPorSexo.Etiquetas, valores = Model.ParticipantesPorSexo.Valores }
+    });
+}
+<div class="page-head">
+    <div>
+        <h1>Dashboard</h1>
+        <div class="text-muted">Resumen general de la actividad académica</div>
+    </div>
+    <div class="d-flex gap-2">
+        @if (User.Puede(Modulo.Reportes))
+        {
+            <a asp-controller="Reportes" asp-action="ExcelEstadisticas" class="btn btn-light border"><i class="bi bi-file-earmark-excel text-success me-1"></i>Estadísticas en Excel</a>
+        }
+        @if (User.Puede(Modulo.Eventos))
+        {
+            <a asp-controller="Eventos" asp-action="Crear" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Nuevo evento</a>
+        }
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3"><div class="card kpi"><div class="kpi-icono ic-azul"><i class="bi bi-calendar-event"></i></div><div><div class="kpi-valor">@Model.TotalEventos</div><div class="kpi-label">Eventos (@Model.EventosActivos activos)</div></div></div></div>
+    <div class="col-sm-6 col-xl-3"><div class="card kpi"><div class="kpi-icono ic-morado"><i class="bi bi-people"></i></div><div><div class="kpi-valor">@Model.TotalParticipantes</div><div class="kpi-label">Participantes registrados</div></div></div></div>
+    <div class="col-sm-6 col-xl-3"><div class="card kpi"><div class="kpi-icono ic-verde"><i class="bi bi-person-check"></i></div><div><div class="kpi-valor">@Model.TasaAsistencia.ToString("0.#")%</div><div class="kpi-label">Tasa de asistencia</div></div></div></div>
+    <div class="col-sm-6 col-xl-3"><div class="card kpi"><div class="kpi-icono ic-dorado"><i class="bi bi-patch-check"></i></div><div><div class="kpi-valor">@Model.CertificadosEmitidos</div><div class="kpi-label">Certificados firmados</div></div></div></div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-xl-8">
+        <div class="card h-100"><div class="card-header"><i class="bi bi-graph-up me-2 text-primary"></i>Inscripciones por mes (últimos 12 meses)</div><div class="card-body"><div class="grafico"><canvas id="gMeses"></canvas></div></div></div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card h-100"><div class="card-header"><i class="bi bi-pie-chart me-2 text-primary"></i>Inscripciones por categoría</div><div class="card-body"><div class="grafico"><canvas id="gCategorias"></canvas></div></div></div>
+    </div>
+</div>
+<div class="row g-3 mb-3">
+    <div class="col-xl-4">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between"><span><i class="bi bi-emoji-smile me-2 text-primary"></i>Satisfacción</span><span class="badge text-bg-light border">@Model.SatisfaccionPromedio.ToString("0.00") / 5 · @Model.EncuestasRespondidas encuestas</span></div>
+            <div class="card-body"><div class="grafico"><canvas id="gSatisfaccion"></canvas></div></div>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card h-100"><div class="card-header"><i class="bi bi-person-badge me-2 text-primary"></i>Participantes por tipo</div><div class="card-body"><div class="grafico"><canvas id="gTipos"></canvas></div></div></div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card h-100"><div class="card-header"><i class="bi bi-gender-ambiguous me-2 text-primary"></i>Participantes por sexo</div><div class="card-body"><div class="grafico"><canvas id="gSexo"></canvas></div></div></div>
+    </div>
+</div>
+<div class="row g-3">
+    <div class="col-xl-6">
+        <div class="card h-100"><div class="card-header"><i class="bi bi-trophy me-2 text-primary"></i>Eventos con más inscritos</div><div class="card-body"><div class="grafico"><canvas id="gTop"></canvas></div></div></div>
+    </div>
+    <div class="col-xl-6">
+        <div class="card h-100">
+            <div class="card-header"><i class="bi bi-calendar-week me-2 text-primary"></i>Próximos eventos</div>
+            <div class="list-group list-group-flush">
+                @if (Model.ProximosEventos.Count == 0) { <div class="vacio">Sin eventos próximos.</div> }
+                @foreach (var e in Model.ProximosEventos)
+                {
+                    var ocupados = e.Inscripciones.Count(i => i.Estado is EstadoInscripcion.Confirmada or EstadoInscripcion.Asistio);
+                    <a asp-controller="Eventos" asp-action="Detalle" asp-route-id="@e.Id" class="list-group-item list-group-item-action d-flex gap-3 align-items-center py-3">
+                        <div class="text-center rounded-3 px-2 py-1" style="background:@(e.Categoria?.Color)1A;color:@e.Categoria?.Color;min-width:54px">
+                            <div class="fw-bold fs-5 lh-1">@e.FechaInicio.Day</div><div class="small fw-bold">@UI.Mes(e.FechaInicio)</div>
+                        </div>
+                        <div class="flex-fill">
+                            <div class="fw-semibold text-dark">@e.Titulo</div>
+                            <div class="small text-muted">@e.Categoria?.Nombre · @UI.Hora(e.FechaInicio) · @ocupados/@e.Cupo inscritos</div>
+                        </div>
+                        <span class="badge @UI.Badge(e.Estado)">@e.Estado.Nombre()</span>
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="application/json" id="datos-dashboard">@Html.Raw(datos)</script>
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.min.js"></script>
+    <script src="~/js/dashboard.js" asp-append-version="true"></script>
+}

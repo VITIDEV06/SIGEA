@@ -1,0 +1,27 @@
+@model ErrorLog
+@{
+    ViewData["Title"] = $"Error {Model.Referencia}";
+}
+<div class="page-head">
+    <div><nav class="migas small"><a asp-action="Errores"><i class="bi bi-arrow-left me-1"></i>Registro de errores</a></nav><h1>Error <code>@Model.Referencia</code></h1></div>
+</div>
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-body">
+                <dl class="dl-datos mb-0">
+                    <dt>Referencia</dt><dd><code>@Model.Referencia</code></dd>
+                    <dt>Fecha</dt><dd>@UI.FechaHora(Model.Fecha)</dd>
+                    <dt>Tipo</dt><dd class="text-break">@Model.Tipo</dd>
+                    <dt>Método / Ruta</dt><dd class="text-break">@Model.Metodo @Model.Ruta</dd>
+                    <dt>Usuario</dt><dd>@(Model.Usuario ?? "Anónimo")</dd>
+                    <dt>IP</dt><dd>@Model.Ip</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card mb-3"><div class="card-header">Mensaje</div><div class="card-body"><p class="mb-0 text-danger">@Model.Mensaje</p></div></div>
+        <div class="card"><div class="card-header">Traza de la pila (stack trace)</div><div class="card-body"><pre class="json mb-0" style="max-height:480px">@Model.StackTrace</pre></div></div>
+    </div>
+</div>

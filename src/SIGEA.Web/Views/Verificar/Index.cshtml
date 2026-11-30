@@ -1,0 +1,22 @@
+@{
+    ViewData["Title"] = "Verificar certificado";
+}
+<section class="hero" style="padding:4rem 0 6rem">
+    <div class="container text-center position-relative" style="z-index:1">
+        <span class="eyebrow mb-3"><i class="bi bi-patch-check"></i> Verificación pública</span>
+        <h1 class="mt-3">Verifique la autenticidad de un certificado</h1>
+        <p class="lead mx-auto">Escanee el código QR impreso en el certificado o escriba su folio. Comprobaremos la firma digital y que los datos no hayan sido alterados.</p>
+    </div>
+</section>
+<div class="container solapa pb-5">
+    <div class="card mx-auto" style="max-width:640px">
+        <div class="card-body p-4">
+            <form asp-action="Index" method="get" class="row g-2">
+                <div class="col-md-8">
+                    <input name="folio" class="form-control form-control-lg text-uppercase" placeholder="SIGEA-2026-000001" required maxlength="30" pattern="[A-Za-z0-9\-]+" />
+                </div>
+                <div class="col-md-4 d-grid"><button class="btn btn-primary btn-lg"><i class="bi bi-search me-1"></i>Verificar</button></div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,11 @@
+<Project>
+  <!-- Metadatos comunes a todos los proyectos de la solución -->
+  <PropertyGroup>
+    <Version>1.0.0</Version>
+    <Authors>Victor Montes</Authors>
+    <Product>SIGEA - Sistema de Gestión de Eventos Académicos y Certificación Digital</Product>
+    <Copyright>© 2026 Victor Montes</Copyright>
+    <RepositoryUrl>https://github.com/VITIDEV06/SIGEA</RepositoryUrl>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+</Project>

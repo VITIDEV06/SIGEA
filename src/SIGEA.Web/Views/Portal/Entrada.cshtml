@@ -1,0 +1,38 @@
+@model Inscripcion
+@{
+    ViewData["Title"] = "Mi entrada";
+    var ev = Model.Evento!;
+}
+<div class="container py-5">
+    <div class="ticket">
+        <div class="ticket-head">
+            <div class="small text-uppercase fw-bold opacity-75" style="letter-spacing:.12em">SIGEA · Entrada digital</div>
+            <h4 class="mt-2 mb-1">@ev.Titulo</h4>
+            <div class="small opacity-75"><i class="bi @ev.Categoria?.Icono me-1"></i>@ev.Categoria?.Nombre</div>
+        </div>
+        <div class="text-center p-4">
+            @if (Model.Estado == EstadoInscripcion.ListaEspera)
+            {
+                <div class="alert alert-warning small"><i class="bi bi-hourglass-split me-1"></i>Está en <strong>lista de espera</strong>. Si se libera un cupo, su entrada se activará automáticamente.</div>
+            }
+            <img class="qr" src="@ViewBag.Qr" alt="Código QR de la entrada" />
+            <div class="small text-muted mt-2">Presente este código en la recepción del evento</div>
+        </div>
+        <div class="ticket-corte"></div>
+        <div class="p-4">
+            <dl class="dl-datos row mb-0">
+                <dt class="col-5">Participante</dt><dd class="col-7">@Model.Participante!.NombreCompleto</dd>
+                <dt class="col-5">Documento</dt><dd class="col-7">@Model.Participante.Cedula</dd>
+                <dt class="col-5">Fecha</dt><dd class="col-7">@UI.Rango(ev.FechaInicio, ev.FechaFin)</dd>
+                <dt class="col-5">Modalidad</dt><dd class="col-7">@ev.Modalidad.Nombre()</dd>
+                @if (ev.Lugar is not null) { <dt class="col-5">Lugar</dt><dd class="col-7">@ev.Lugar</dd> }
+                @if (ev.EnlaceVirtual is not null && Model.Estado == EstadoInscripcion.Confirmada) { <dt class="col-5">Enlace</dt><dd class="col-7"><a href="@ev.EnlaceVirtual" rel="noopener noreferrer" target="_blank">Unirse en línea</a></dd> }
+                <dt class="col-5">Estado</dt><dd class="col-7"><span class="badge @UI.Badge(Model.Estado)">@Model.Estado.Nombre()</span></dd>
+            </dl>
+        </div>
+        <div class="d-flex gap-2 p-4 pt-0 no-print">
+            <a asp-action="EntradaPdf" asp-route-id="@Model.Id" class="btn btn-primary flex-fill"><i class="bi bi-file-earmark-pdf me-1"></i>Descargar PDF</a>
+            <a asp-action="Index" class="btn btn-light border flex-fill">Mis eventos</a>
+        </div>
+    </div>
+</div>

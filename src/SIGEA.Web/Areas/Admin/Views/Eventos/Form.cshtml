@@ -1,0 +1,80 @@
+@model EventoDto
+@{
+    var nuevo = Model.Id == 0;
+    ViewData["Title"] = nuevo ? "Nuevo evento" : $"Editar {Model.Codigo}";
+    var ponentes = (List<Ponente>)ViewBag.Ponentes;
+}
+<div class="page-head">
+    <div>
+        <nav class="migas small"><a asp-action="@(nuevo ? "Index" : "Detalle")" asp-route-id="@(nuevo ? null : Model.Id)"><i class="bi bi-arrow-left me-1"></i>@(nuevo ? "Eventos" : "Volver al evento")</a></nav>
+        <h1>@ViewData["Title"]</h1>
+    </div>
+</div>
+<form asp-action="Guardar" method="post" enctype="multipart/form-data" novalidate>
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="Codigo" />
+    <input type="hidden" asp-for="Estado" />
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+    <div class="row g-3">
+        <div class="col-xl-8">
+            <div class="card mb-3">
+                <div class="card-header"><i class="bi bi-info-circle me-2 text-primary"></i>Información general</div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-12"><label asp-for="Titulo" class="form-label"></label><input asp-for="Titulo" class="form-control form-control-lg" /><span asp-validation-for="Titulo"></span></div>
+                        <div class="col-md-6">
+                            <label asp-for="CategoriaId" class="form-label"></label>
+                            <select asp-for="CategoriaId" asp-items="(Microsoft.AspNetCore.Mvc.Rendering.SelectList)ViewBag.Categorias" class="form-select"><option value="0">Seleccione...</option></select>
+                            <span asp-validation-for="CategoriaId"></span>
+                        </div>
+                        <div class="col-md-6"><label asp-for="Modalidad" class="form-label"></label><select asp-for="Modalidad" asp-items="Html.GetEnumSelectList<Modalidad>()" class="form-select" data-modalidad></select></div>
+                        <div class="col-md-6" data-si-presencial><label asp-for="Lugar" class="form-label"></label><input asp-for="Lugar" class="form-control" placeholder="Auditorio, aula, edificio..." /><span asp-validation-for="Lugar"></span></div>
+                        <div class="col-md-6" data-si-virtual><label asp-for="EnlaceVirtual" class="form-label"></label><input asp-for="EnlaceVirtual" class="form-control" placeholder="https://..." /><span asp-validation-for="EnlaceVirtual"></span></div>
+                        <div class="col-12"><label asp-for="Descripcion" class="form-label"></label><textarea asp-for="Descripcion" rows="6" class="form-control"></textarea><span asp-validation-for="Descripcion"></span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="card mb-3">
+                <div class="card-header"><i class="bi bi-images me-2 text-primary"></i>Galería de imágenes</div>
+                <div class="card-body">
+                    <input type="file" name="imagenes" multiple accept=".jpg,.jpeg,.png,.webp" class="form-control" data-preview="#previewImgs" />
+                    <div class="form-text">Se requieren <strong>mínimo 2 imágenes</strong> para publicar. JPG, PNG o WEBP de hasta 4 MB. Se generan miniaturas uniformes de 480×270.
+                        @if (!nuevo) { <span>Las imágenes existentes se gestionan desde el detalle del evento.</span> }</div>
+                    <div id="previewImgs" class="row g-2 mt-2"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4">
+            <div class="card mb-3">
+                <div class="card-header"><i class="bi bi-calendar3 me-2 text-primary"></i>Fecha, cupo y horas</div>
+                <div class="card-body">
+                    <div class="mb-3"><label asp-for="FechaInicio" class="form-label"></label><input asp-for="FechaInicio" type="datetime-local" class="form-control" /><span asp-validation-for="FechaInicio"></span></div>
+                    <div class="mb-3"><label asp-for="FechaFin" class="form-label"></label><input asp-for="FechaFin" type="datetime-local" class="form-control" /><span asp-validation-for="FechaFin"></span></div>
+                    <div class="row g-2">
+                        <div class="col-6"><label asp-for="Cupo" class="form-label"></label><input asp-for="Cupo" class="form-control" /><span asp-validation-for="Cupo"></span></div>
+                        <div class="col-6"><label asp-for="HorasAcademicas" class="form-label"></label><input asp-for="HorasAcademicas" class="form-control" /><span asp-validation-for="HorasAcademicas"></span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="card mb-3">
+                <div class="card-header"><i class="bi bi-person-video3 me-2 text-primary"></i>Ponentes</div>
+                <div class="card-body" style="max-height:320px;overflow:auto">
+                    @foreach (var p in ponentes)
+                    {
+                        <label class="d-flex align-items-center gap-2 py-2 border-bottom" style="cursor:pointer">
+                            <input type="checkbox" class="form-check-input mt-0" name="PonenteIds" value="@p.Id" checked="@Model.PonenteIds.Contains(p.Id)" />
+                            @if (p.FotoThumbRuta is not null) { <img src="@p.FotoThumbRuta" class="avatar avatar-sm" alt="" /> } else { <span class="avatar avatar-sm">@UI.Iniciales(p.NombreCompleto)</span> }
+                            <span class="small"><span class="fw-semibold">@p.NombreCompleto</span><br /><span class="text-muted">@p.Especialidad</span></span>
+                        </label>
+                    }
+                    @if (ponentes.Count == 0) { <div class="small text-muted">No hay ponentes activos. <a asp-controller="Ponentes" asp-action="Crear">Registrar ponente</a></div> }
+                </div>
+            </div>
+            <div class="d-grid gap-2">
+                <button class="btn btn-primary btn-lg"><i class="bi bi-save me-1"></i>Guardar evento</button>
+                <div class="small text-muted text-center">@(nuevo ? "El evento se crea en estado Borrador." : $"Estado actual: {Model.Estado.Nombre()}")</div>
+            </div>
+        </div>
+    </div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

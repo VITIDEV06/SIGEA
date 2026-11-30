@@ -1,0 +1,38 @@
+@model UsuarioDto
+@{
+    var nuevo = Model.Id == 0;
+    ViewData["Title"] = nuevo ? "Nuevo usuario" : "Editar usuario";
+}
+<div class="page-head">
+    <div><nav class="migas small"><a asp-action="Index"><i class="bi bi-arrow-left me-1"></i>Usuarios</a></nav><h1>@ViewData["Title"]</h1></div>
+</div>
+<div class="card" style="max-width:760px">
+    <div class="card-body p-4">
+        <form asp-action="@(nuevo ? "Crear" : "Editar")" asp-route-id="@(nuevo ? null : Model.Id)" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <div class="row g-3">
+                <div class="col-md-6"><label asp-for="NombreCompleto" class="form-label"></label><input asp-for="NombreCompleto" class="form-control" /><span asp-validation-for="NombreCompleto"></span></div>
+                <div class="col-md-6"><label asp-for="Correo" class="form-label"></label><input asp-for="Correo" class="form-control" autocomplete="off" /><span asp-validation-for="Correo"></span></div>
+                <div class="col-md-6">
+                    <label asp-for="RolId" class="form-label"></label>
+                    <select asp-for="RolId" asp-items="(Microsoft.AspNetCore.Mvc.Rendering.SelectList)ViewBag.Roles" class="form-select"><option value="0">Seleccione...</option></select>
+                    <span asp-validation-for="RolId"></span>
+                </div>
+                @if (nuevo)
+                {
+                    <div class="col-md-6">
+                        <label asp-for="Password" class="form-label"></label>
+                        <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                        <div class="form-text">El usuario deberá cambiarla en su primer ingreso.</div>
+                        <span asp-validation-for="Password"></span>
+                    </div>
+                }
+            </div>
+            <div class="d-flex gap-2 mt-4">
+                <button class="btn btn-primary"><i class="bi bi-save me-1"></i>Guardar</button>
+                <a asp-action="Index" class="btn btn-light border">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

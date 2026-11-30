@@ -1,0 +1,52 @@
+@model Paginado<Participante>
+@{
+    ViewData["Title"] = "Participantes";
+    TipoParticipante? tipo = ViewBag.Tipo;
+    Sexo? sexo = ViewBag.Sexo;
+}
+<div class="page-head">
+    <div><h1>Participantes</h1><div class="text-muted">Personas registradas desde el portal público.</div></div>
+    <a asp-action="Excel" asp-route-buscar="@ViewBag.Buscar" asp-route-tipo="@tipo" asp-route-sexo="@sexo" class="btn btn-success"><i class="bi bi-file-earmark-excel me-1"></i>Exportar Excel</a>
+</div>
+<form method="get" class="filtros row g-2 align-items-end">
+    <div class="col-md-5"><label class="form-label">Buscar</label><input name="buscar" value="@ViewBag.Buscar" class="form-control" placeholder="Nombre, cédula, correo o institución" maxlength="80" /></div>
+    <div class="col-md-3">
+        <label class="form-label">Tipo</label>
+        <select name="tipo" class="form-select" data-autoenviar>
+            <option value="">Todos</option>
+            @foreach (var t in Enum.GetValues<TipoParticipante>()) { <option value="@t" selected="@(tipo == t)">@t.Nombre()</option> }
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label class="form-label">Sexo</label>
+        <select name="sexo" class="form-select" data-autoenviar>
+            <option value="">Todos</option>
+            @foreach (var s in Enum.GetValues<Sexo>()) { <option value="@s" selected="@(sexo == s)">@s.Nombre()</option> }
+        </select>
+    </div>
+    <div class="col-md-2 d-grid"><button class="btn btn-primary"><i class="bi bi-funnel me-1"></i>Filtrar</button></div>
+</form>
+<div class="card table-card">
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead><tr><th>Participante</th><th>Cédula</th><th>Tipo</th><th>Institución</th><th class="text-center">Inscripciones</th><th class="text-center">Asistencias</th><th>Cuenta</th><th></th></tr></thead>
+            <tbody>
+                @if (Model.Items.Count == 0) { <tr><td colspan="8"><div class="vacio"><i class="bi bi-person-x"></i>Sin participantes</div></td></tr> }
+                @foreach (var p in Model.Items)
+                {
+                    <tr>
+                        <td><div class="d-flex align-items-center gap-2"><span class="avatar avatar-sm">@UI.Iniciales(p.NombreCompleto)</span><div><div class="fw-semibold">@p.NombreCompleto</div><div class="small text-muted">@p.Usuario?.Correo</div></div></div></td>
+                        <td><code>@p.Cedula</code></td>
+                        <td class="small">@p.Tipo.Nombre()</td>
+                        <td class="small">@UI.Recortar(p.Institucion, 35)</td>
+                        <td class="text-center">@p.Inscripciones.Count(i => i.Estado != EstadoInscripcion.Cancelada)</td>
+                        <td class="text-center">@p.Inscripciones.Count(i => i.Estado == EstadoInscripcion.Asistio)</td>
+                        <td>@if (p.Usuario?.Activo == true) { <span class="badge text-bg-success">Activa</span> } else { <span class="badge text-bg-secondary">Inactiva</span> }</td>
+                        <td class="text-end"><a asp-action="Detalle" asp-route-id="@p.Id" class="btn btn-sm btn-light border" title="Ver historial"><i class="bi bi-eye"></i></a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <partial name="_Paginacion" model="Model" />
+</div>

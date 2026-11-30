@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Certificado revocado">
+  <g transform="translate(100 100) rotate(-10)">
+    <circle r="88" fill="none" stroke="#6C757D" stroke-width="8"/>
+    <rect x="-90" y="-20" width="180" height="40" rx="6" fill="#6C757D"/>
+    <text x="0" y="9" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="25" fill="#fff" letter-spacing="2">REVOCADO</text>
+  </g>
+</svg>

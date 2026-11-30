@@ -1,0 +1,5 @@
+# Proxy inverso con HTTPS automático (Let's Encrypt). El dominio viene de SIGEA_DOMINIO en .env.
+{$SIGEA_DOMINIO} {
+	encode zstd gzip
+	reverse_proxy sigea:8080
+}

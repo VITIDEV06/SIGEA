@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\SIGEA.Domain\SIGEA.Domain.csproj" />
+    <ProjectReference Include="..\SIGEA.Data\SIGEA.Data.csproj" />
+    <ProjectReference Include="..\SIGEA.Business\SIGEA.Business.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Solo en tiempo de diseño: herramienta "dotnet ef" para migraciones -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>sigea-web-7f3c2a91</UserSecretsId>
+  </PropertyGroup>
+
+</Project>

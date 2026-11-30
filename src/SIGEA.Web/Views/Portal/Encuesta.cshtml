@@ -1,0 +1,50 @@
+@model EncuestaDto
+@{
+    ViewData["Title"] = "Encuesta de satisfacción";
+    var ins = (Inscripcion?)ViewBag.Inscripcion;
+    string[] etiquetas = ["", "Muy malo", "Malo", "Regular", "Bueno", "Excelente"];
+}
+<div class="container py-5" style="max-width:760px">
+    <div class="text-center mb-4">
+        <div class="kicker">Su opinión importa</div>
+        <h1 class="seccion-titulo">Encuesta de satisfacción</h1>
+        <p class="text-muted">@ins?.Evento?.Titulo</p>
+    </div>
+    <div class="card">
+        <div class="card-body p-4 p-md-5">
+            <form asp-action="Encuesta" asp-route-id="@Model.InscripcionId" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                @foreach (var campo in new[] { nameof(EncuestaDto.CalificacionContenido), nameof(EncuestaDto.CalificacionPonentes), nameof(EncuestaDto.CalificacionOrganizacion) })
+                {
+                    var valor = (int)typeof(EncuestaDto).GetProperty(campo)!.GetValue(Model)!;
+                    var nombre = Html.DisplayName(campo);
+                    <div class="mb-4">
+                        <label class="form-label d-block">@nombre</label>
+                        <div class="btn-group flex-wrap" role="group" aria-label="@nombre">
+                            @for (var n = 1; n <= 5; n++)
+                            {
+                                <input type="radio" class="btn-check" name="@campo" id="@(campo)_@n" value="@n" checked="@(valor == n)" />
+                                <label class="btn btn-outline-primary" for="@(campo)_@n">@n · @etiquetas[n]</label>
+                            }
+                        </div>
+                    </div>
+                }
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="Satisfaccion" class="form-label"></label>
+                        <select asp-for="Satisfaccion" asp-items="Html.GetEnumSelectList<NivelSatisfaccion>()" class="form-select"></select>
+                    </div>
+                    <div class="col-md-6 d-flex align-items-end">
+                        <div class="form-check form-switch fs-6">
+                            <input asp-for="Recomendaria" class="form-check-input" role="switch" />
+                            <label asp-for="Recomendaria" class="form-check-label"></label>
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-3"><label asp-for="Comentario" class="form-label">Comentarios</label><textarea asp-for="Comentario" rows="4" class="form-control" maxlength="1000" placeholder="¿Qué le gustó? ¿Qué podemos mejorar?"></textarea></div>
+                <div class="mb-4"><label asp-for="TemaSugerido" class="form-label"></label><input asp-for="TemaSugerido" class="form-control" maxlength="200" /></div>
+                <button class="btn btn-primary btn-lg w-100"><i class="bi bi-send me-2"></i>Enviar encuesta</button>
+            </form>
+        </div>
+    </div>
+</div>

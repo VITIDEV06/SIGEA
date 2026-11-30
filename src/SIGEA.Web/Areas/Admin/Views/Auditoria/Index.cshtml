@@ -1,0 +1,68 @@
+@model Paginado<AuditLog>
+@{
+    ViewData["Title"] = "Auditoría";
+    var tablas = (List<string>)ViewBag.Tablas;
+    string? accion = ViewBag.Accion;
+    DateTime? desde = ViewBag.Desde; DateTime? hasta = ViewBag.Hasta;
+}
+<div class="page-head">
+    <div><h1>Bitácora de auditoría</h1><div class="text-muted">Cada inserción, modificación y eliminación queda registrada con usuario, IP, valores antes/después y un hash encadenado.</div></div>
+    <div class="d-flex flex-wrap gap-2">
+        <form asp-action="VerificarCadena" method="post"><button class="btn btn-primary"><i class="bi bi-link-45deg me-1"></i>Verificar integridad</button></form>
+        <a asp-action="Excel" asp-route-desde="@desde?.ToString("yyyy-MM-dd")" asp-route-hasta="@hasta?.ToString("yyyy-MM-dd")" class="btn btn-success"><i class="bi bi-file-earmark-excel me-1"></i>Excel</a>
+        <a asp-action="Errores" class="btn btn-light border"><i class="bi bi-bug me-1"></i>Errores</a>
+        <a asp-action="Sistema" class="btn btn-light border"><i class="bi bi-hdd-network me-1"></i>Sistema</a>
+    </div>
+</div>
+<form method="get" class="filtros row g-2 align-items-end">
+    <div class="col-md-3"><label class="form-label">Buscar</label><input name="buscar" value="@ViewBag.Buscar" class="form-control" placeholder="Usuario, ID o valor" maxlength="80" /></div>
+    <div class="col-md-2">
+        <label class="form-label">Tabla</label>
+        <select name="tabla" class="form-select">
+            <option value="">Todas</option>
+            @foreach (var t in tablas) { <option value="@t" selected="@(ViewBag.Tabla == t)">@t</option> }
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label class="form-label">Acción</label>
+        <select name="accion" class="form-select">
+            <option value="">Todas</option>
+            @foreach (var a in new[] { "INSERT", "UPDATE", "DELETE" }) { <option value="@a" selected="@(accion == a)">@a</option> }
+        </select>
+    </div>
+    <div class="col-md-2"><label class="form-label">Desde</label><input type="date" name="desde" value="@desde?.ToString("yyyy-MM-dd")" class="form-control" /></div>
+    <div class="col-md-2"><label class="form-label">Hasta</label><input type="date" name="hasta" value="@hasta?.ToString("yyyy-MM-dd")" class="form-control" /></div>
+    <div class="col-md-1 d-grid"><button class="btn btn-primary" title="Filtrar"><i class="bi bi-funnel"></i></button></div>
+</form>
+<div class="card table-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead><tr><th>#</th><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Tabla / ID</th><th>Cambios</th><th>Hash</th></tr></thead>
+            <tbody>
+                @if (Model.Items.Count == 0) { <tr><td colspan="7"><div class="vacio"><i class="bi bi-journal-x"></i>Sin registros</div></td></tr> }
+                @foreach (var a in Model.Items)
+                {
+                    var color = a.Accion switch { "INSERT" => "text-bg-success", "UPDATE" => "text-bg-primary", "DELETE" => "text-bg-danger", _ => "text-bg-secondary" };
+                    <tr>
+                        <td class="small text-muted">@a.Id</td>
+                        <td class="small text-nowrap">@UI.FechaHora(a.Fecha)</td>
+                        <td class="small">@(a.UsuarioNombre ?? "Sistema")<div class="text-muted">@a.Ip</div></td>
+                        <td><span class="badge @color">@a.Accion</span></td>
+                        <td class="small"><strong>@a.Tabla</strong> <span class="text-muted">#@a.RegistroId</span></td>
+                        <td style="max-width:420px">
+                            <details>
+                                <summary class="small text-primary" style="cursor:pointer">Ver valores</summary>
+                                <div class="row g-2 mt-1">
+                                    @if (a.ValoresAnteriores is not null) { <div class="col-12"><div class="small fw-semibold text-danger">Antes</div><pre class="json">@a.ValoresAnteriores</pre></div> }
+                                    @if (a.ValoresNuevos is not null) { <div class="col-12"><div class="small fw-semibold text-success">Después</div><pre class="json">@a.ValoresNuevos</pre></div> }
+                                </div>
+                            </details>
+                        </td>
+                        <td><span class="huella small" title="Hash: @a.Hash&#10;Anterior: @a.HashAnterior">@a.Hash[..Math.Min(12, a.Hash.Length)]…</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <partial name="_Paginacion" model="Model" />
+</div>

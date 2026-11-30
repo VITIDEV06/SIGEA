@@ -1,0 +1,102 @@
+@model List<Inscripcion>
+@{
+    ViewData["Title"] = "Mis eventos";
+    var proximas = Model.Where(i => i.Estado is EstadoInscripcion.Confirmada or EstadoInscripcion.ListaEspera && i.Evento!.FechaFin >= DateTime.Now).ToList();
+    var historial = Model.Except(proximas).ToList();
+    var certificados = Model.Where(i => i.Certificado is { Revocado: false }).ToList();
+}
+<div class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-3">
+        <div>
+            <div class="kicker">Portal del participante</div>
+            <h1 class="seccion-titulo mb-0">Hola, @User.Identity!.Name</h1>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="Perfil" class="btn btn-light border"><i class="bi bi-person me-1"></i>Mi perfil</a>
+            <a asp-controller="Home" asp-action="Eventos" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Inscribirme a un evento</a>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4"><div class="card kpi"><div class="kpi-icono ic-azul"><i class="bi bi-ticket-perforated"></i></div><div><div class="kpi-valor">@proximas.Count</div><div class="kpi-label">Próximos eventos</div></div></div></div>
+        <div class="col-md-4"><div class="card kpi"><div class="kpi-icono ic-verde"><i class="bi bi-check2-circle"></i></div><div><div class="kpi-valor">@Model.Count(i => i.Estado == EstadoInscripcion.Asistio)</div><div class="kpi-label">Eventos asistidos</div></div></div></div>
+        <div class="col-md-4"><div class="card kpi"><div class="kpi-icono ic-dorado"><i class="bi bi-award"></i></div><div><div class="kpi-valor">@certificados.Sum(i => i.Evento!.HorasAcademicas)</div><div class="kpi-label">Horas académicas certificadas</div></div></div></div>
+    </div>
+
+    <h2 class="h5 mb-3"><i class="bi bi-calendar-check me-2 text-primary"></i>Mis próximos eventos</h2>
+    @if (proximas.Count == 0)
+    {
+        <div class="card mb-4"><div class="vacio"><i class="bi bi-calendar-plus"></i>No tiene inscripciones activas. <a asp-controller="Home" asp-action="Eventos">Explore los eventos disponibles</a>.</div></div>
+    }
+    <div class="row g-3 mb-5">
+        @foreach (var i in proximas)
+        {
+            var ev = i.Evento!;
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="row g-0 h-100">
+                        <div class="col-4"><img src="@(ev.ImagenPrincipal?.ThumbRuta ?? "/assets/branding/nexo-icon.png")" class="w-100 h-100 rounded-start" style="object-fit:cover" alt="" /></div>
+                        <div class="col-8">
+                            <div class="card-body">
+                                <span class="badge @UI.Badge(i.Estado) mb-2">@i.Estado.Nombre()</span>
+                                <h3 class="h6 fw-bold mb-1"><a asp-controller="Home" asp-action="Evento" asp-route-id="@ev.Id" class="text-reset">@ev.Titulo</a></h3>
+                                <div class="small text-muted mb-3"><i class="bi bi-clock me-1"></i>@UI.Rango(ev.FechaInicio, ev.FechaFin)</div>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a asp-action="Entrada" asp-route-id="@i.Id" class="btn btn-sm btn-primary"><i class="bi bi-qr-code me-1"></i>Entrada</a>
+                                    <form asp-action="Cancelar" asp-route-id="@i.Id" method="post" data-confirmar="¿Desea cancelar su inscripción? Su cupo se asignará a la siguiente persona en lista de espera.">
+                                        <button class="btn btn-sm btn-outline-danger"><i class="bi bi-x-lg me-1"></i>Cancelar</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <h2 class="h5 mb-3"><i class="bi bi-clock-history me-2 text-primary"></i>Historial y certificados</h2>
+    <div class="card table-card">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead><tr><th>Evento</th><th>Fecha</th><th>Estado</th><th>Certificado</th><th>Encuesta</th></tr></thead>
+                <tbody>
+                    @if (historial.Count == 0)
+                    {
+                        <tr><td colspan="5" class="vacio">Aún no tiene historial.</td></tr>
+                    }
+                    @foreach (var i in historial)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@i.Evento!.Titulo<div class="small text-muted">@i.Evento.Categoria?.Nombre · @i.Evento.HorasAcademicas h</div></td>
+                            <td>@UI.Fecha(i.Evento.FechaInicio)</td>
+                            <td><span class="badge @UI.Badge(i.Estado)">@i.Estado.Nombre()</span></td>
+                            <td>
+                                @if (i.Certificado is { Revocado: false } cert)
+                                {
+                                    <a asp-action="Certificado" asp-route-folio="@cert.Folio" class="btn btn-sm btn-gold"><i class="bi bi-file-earmark-pdf me-1"></i>Descargar</a>
+                                }
+                                else if (i.Estado == EstadoInscripcion.Asistio)
+                                {
+                                    <span class="small text-muted"><i class="bi bi-hourglass me-1"></i>En emisión</span>
+                                }
+                                else { <span class="text-muted">—</span> }
+                            </td>
+                            <td>
+                                @if (i.Estado == EstadoInscripcion.Asistio && i.Encuesta is null)
+                                {
+                                    <a asp-action="Encuesta" asp-route-id="@i.Id" class="btn btn-sm btn-outline-primary"><i class="bi bi-star me-1"></i>Evaluar</a>
+                                }
+                                else if (i.Encuesta is not null)
+                                {
+                                    <span class="text-success small"><i class="bi bi-check2 me-1"></i>Respondida</span>
+                                }
+                                else { <span class="text-muted">—</span> }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

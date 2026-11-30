@@ -1,0 +1,49 @@
+@model RegistroParticipanteDto
+@{
+    ViewData["Title"] = "Registro de participante";
+}
+<div class="container py-5" style="max-width:860px">
+    <div class="text-center mb-4">
+        <div class="kicker">Portal del participante</div>
+        <h1 class="seccion-titulo">Cree su cuenta</h1>
+        <p class="text-muted">Con su cuenta podrá inscribirse a eventos, obtener su entrada QR y descargar sus certificados.</p>
+    </div>
+    <div class="card">
+        <div class="card-body p-4 p-md-5">
+            <form asp-action="Registro" method="post" novalidate>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                <h6 class="text-primary mb-3"><i class="bi bi-person-vcard me-2"></i>Datos personales</h6>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label asp-for="Cedula" class="form-label"></label>
+                        <input asp-for="Cedula" class="form-control" placeholder="8-123-4567" />
+                        <div class="form-text">No se podrá cambiar después.</div>
+                        <span asp-validation-for="Cedula"></span>
+                    </div>
+                    <div class="col-md-4"><label asp-for="Nombre" class="form-label"></label><input asp-for="Nombre" class="form-control" /><span asp-validation-for="Nombre"></span></div>
+                    <div class="col-md-4"><label asp-for="Apellido" class="form-label"></label><input asp-for="Apellido" class="form-control" /><span asp-validation-for="Apellido"></span></div>
+                    <div class="col-md-4"><label asp-for="Sexo" class="form-label"></label><select asp-for="Sexo" asp-items="Html.GetEnumSelectList<Sexo>()" class="form-select"></select></div>
+                    <div class="col-md-4"><label asp-for="FechaNacimiento" class="form-label"></label><input asp-for="FechaNacimiento" type="date" class="form-control" /><span asp-validation-for="FechaNacimiento"></span></div>
+                    <div class="col-md-4"><label asp-for="Telefono" class="form-label"></label><input asp-for="Telefono" class="form-control" placeholder="6000-0000" /><span asp-validation-for="Telefono"></span></div>
+                    <div class="col-md-4"><label asp-for="Tipo" class="form-label"></label><select asp-for="Tipo" asp-items="Html.GetEnumSelectList<TipoParticipante>()" class="form-select"></select></div>
+                    <div class="col-md-8"><label asp-for="Institucion" class="form-label"></label><input asp-for="Institucion" class="form-control" placeholder="Universidad / empresa" /></div>
+                </div>
+                <h6 class="text-primary mb-3"><i class="bi bi-shield-lock me-2"></i>Datos de acceso</h6>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-12"><label asp-for="Correo" class="form-label"></label><input asp-for="Correo" class="form-control" autocomplete="email" /><span asp-validation-for="Correo"></span></div>
+                    <div class="col-md-6"><label asp-for="Password" class="form-label"></label><input asp-for="Password" class="form-control" autocomplete="new-password" /><span asp-validation-for="Password"></span></div>
+                    <div class="col-md-6"><label asp-for="ConfirmarPassword" class="form-label"></label><input asp-for="ConfirmarPassword" class="form-control" autocomplete="new-password" /><span asp-validation-for="ConfirmarPassword"></span></div>
+                    <div class="col-12"><div class="form-text"><i class="bi bi-info-circle me-1"></i>Mínimo 8 caracteres con mayúscula, minúscula, número y símbolo.</div></div>
+                </div>
+                <div class="form-check mb-4">
+                    <input asp-for="AceptaTerminos" class="form-check-input" />
+                    <label asp-for="AceptaTerminos" class="form-check-label">Autorizo el tratamiento de mis datos personales para la gestión de eventos y la emisión de certificados.</label>
+                    <span asp-validation-for="AceptaTerminos" class="d-block"></span>
+                </div>
+                <button class="btn btn-primary btn-lg w-100"><i class="bi bi-person-plus me-2"></i>Crear mi cuenta</button>
+            </form>
+        </div>
+    </div>
+    <p class="text-center mt-4">¿Ya tiene cuenta? <a asp-action="Login" class="fw-semibold">Inicie sesión</a></p>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

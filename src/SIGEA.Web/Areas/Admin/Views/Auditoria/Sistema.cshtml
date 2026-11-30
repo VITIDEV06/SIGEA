@@ -1,0 +1,52 @@
+@{
+    ViewData["Title"] = "Sistema";
+    var prueba = ((bool Ok, string Mensaje))ViewBag.Prueba;
+}
+<div class="page-head">
+    <div><nav class="migas small"><a asp-action="Index"><i class="bi bi-arrow-left me-1"></i>Auditoría</a></nav><h1>Estado del sistema</h1><div class="text-muted">Prueba de la clase de conexión y resumen de la configuración de seguridad.</div></div>
+</div>
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="card mb-3">
+            <div class="card-header"><i class="bi bi-database me-2 text-primary"></i>Clase de conexión (<code>ConexionBD</code>)</div>
+            <div class="card-body">
+                <div class="alert @(prueba.Ok ? "alert-success" : "alert-danger") d-flex align-items-center gap-2">
+                    <i class="bi @(prueba.Ok ? "bi-check-circle-fill" : "bi-x-circle-fill") fs-4"></i><div>@prueba.Mensaje</div>
+                </div>
+                <dl class="dl-datos mb-0">
+                    <dt>Servidor</dt><dd><code>@ViewBag.Servidor</code></dd>
+                    <dt>Base de datos</dt><dd><code>@ViewBag.BaseDatos</code></dd>
+                    <dt>Proveedor</dt><dd>SQL Server · Entity Framework Core 10</dd>
+                    <dt>Entorno</dt><dd>@(System.Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "Production")</dd>
+                    <dt>Runtime</dt><dd>@System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription</dd>
+                    <dt>Hora del servidor</dt><dd>@UI.FechaHora(DateTime.Now)</dd>
+                </dl>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header"><i class="bi bi-cloud-arrow-down me-2 text-primary"></i>Respaldo de la base de datos</div>
+            <div class="card-body">
+                <p class="small text-muted">Genera un respaldo completo (<code>BACKUP DATABASE … WITH FORMAT</code>), lo verifica con <code>RESTORE VERIFYONLY</code>, lo guarda en <code>App_Data/respaldos</code> y lo descarga. La acción queda registrada en la bitácora.</p>
+                <form asp-action="Respaldo" method="post" data-confirmar="¿Generar y descargar un respaldo completo de la base de datos?">
+                    <button class="btn btn-primary w-100" @(prueba.Ok ? "" : "disabled")><i class="bi bi-database-down me-1"></i>Generar respaldo (.bak)</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-shield-lock me-2 text-primary"></i>Controles de seguridad activos</div>
+            <ul class="list-group list-group-flush small">
+                <li class="list-group-item"><i class="bi bi-key me-2 text-success"></i><strong>Contraseñas:</strong> PBKDF2-HMAC-SHA256, 210 000 iteraciones, sal aleatoria de 16 bytes (<code>ICryptoService</code> «password»).</li>
+                <li class="list-group-item"><i class="bi bi-pen me-2 text-success"></i><strong>Firma de certificados:</strong> RSA-2048 con SHA-256, llaves PEM fuera de wwwroot (<code>ICryptoService</code> «firma»).</li>
+                <li class="list-group-item"><i class="bi bi-fingerprint me-2 text-success"></i><strong>Integridad:</strong> huellas SHA-256 y bitácora encadenada por hash (<code>ICryptoService</code> «integridad»).</li>
+                <li class="list-group-item"><i class="bi bi-person-lock me-2 text-success"></i><strong>Bloqueo de cuenta:</strong> 5 intentos fallidos ⇒ 15 minutos. Contraseña temporal obliga a cambiarla.</li>
+                <li class="list-group-item"><i class="bi bi-shield-check me-2 text-success"></i><strong>Anti-CSRF</strong> global (<code>AutoValidateAntiforgeryToken</code>) y cookies <code>HttpOnly</code> + <code>Secure</code> + <code>SameSite=Lax</code>.</li>
+                <li class="list-group-item"><i class="bi bi-speedometer me-2 text-success"></i><strong>Rate limiting:</strong> 10 intentos/min en login, 40/min en páginas públicas.</li>
+                <li class="list-group-item"><i class="bi bi-file-lock me-2 text-success"></i><strong>Cabeceras:</strong> Content-Security-Policy, X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy, HSTS.</li>
+                <li class="list-group-item"><i class="bi bi-funnel me-2 text-success"></i><strong>Entradas:</strong> <code>Sanitizador</code> y <code>Validador</code>, consultas parametrizadas (EF Core), validación de imágenes por firma binaria y re-codificación.</li>
+                <li class="list-group-item"><i class="bi bi-bug me-2 text-success"></i><strong>Errores:</strong> middleware global que guarda la evidencia y muestra solo un código de referencia al usuario.</li>
+            </ul>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,73 @@
+@model VerificacionCertificado
+@{
+    ViewData["Title"] = "Resultado de verificación";
+    var (clase, sello) = Model.Estado switch
+    {
+        EstadoVerificacion.Valido => ("verif-valido", "sello-valido.svg"),
+        EstadoVerificacion.Alterado => ("verif-alterado", "sello-alterado.svg"),
+        EstadoVerificacion.Revocado => ("verif-revocado", "sello-revocado.svg"),
+        _ => ("", "sello-nulo.svg")
+    };
+    var c = Model.Certificado;
+}
+<div class="container py-5">
+    <div class="verif">
+        <div class="card @clase">
+            <div class="card-body p-4 p-md-5">
+                <div class="row align-items-center g-4">
+                    <div class="col-md-3 text-center"><img src="~/img/@sello" class="sello" alt="@Model.Titulo" /></div>
+                    <div class="col-md-9">
+                        <h1 class="h3 mb-2 @(Model.Estado == EstadoVerificacion.Alterado ? "text-danger" : Model.Estado == EstadoVerificacion.Valido ? "text-success" : "")">@Model.Titulo</h1>
+                        <p class="mb-0 fs-6">@Model.Detalle</p>
+                    </div>
+                </div>
+
+                @if (c is not null)
+                {
+                    var ins = c.Inscripcion!;
+                    <hr class="my-4" />
+                    <div class="row">
+                        <div class="col-md-6">
+                            <dl class="dl-datos">
+                                <dt>Folio</dt><dd>@c.Folio</dd>
+                                <dt>Otorgado a</dt><dd>@ins.Participante!.NombreCompleto <span class="text-muted fw-normal">(@ins.Participante.Cedula)</span></dd>
+                                <dt>Evento</dt><dd>@ins.Evento!.Titulo</dd>
+                            </dl>
+                        </div>
+                        <div class="col-md-6">
+                            <dl class="dl-datos">
+                                <dt>Categoría · horas</dt><dd>@ins.Evento.Categoria?.Nombre · @ins.Evento.HorasAcademicas horas académicas</dd>
+                                <dt>Fecha del evento</dt><dd>@UI.Rango(ins.Evento.FechaInicio, ins.Evento.FechaFin)</dd>
+                                <dt>Emitido</dt><dd>@UI.FechaHora(c.FechaEmision) por @c.EmitidoPor?.NombreCompleto</dd>
+                            </dl>
+                        </div>
+                    </div>
+
+                    <h6 class="mt-2">Comprobaciones criptográficas</h6>
+                    <ul class="list-group mb-3">
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Firma digital (@c.AlgoritmoFirma) corresponde al contenido firmado
+                            <span class="badge @(Model.FirmaValida ? "text-bg-success" : "text-bg-danger")">@(Model.FirmaValida ? "VÁLIDA" : "INVÁLIDA")</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Los datos firmados coinciden con los registros oficiales actuales
+                            <span class="badge @(Model.DatosCoinciden ? "text-bg-success" : "text-bg-danger")">@(Model.DatosCoinciden ? "COINCIDEN" : "ALTERADOS")</span>
+                        </li>
+                    </ul>
+                    @if (Model.Diferencias.Count > 0)
+                    {
+                        <div class="alert alert-danger">
+                            <strong><i class="bi bi-exclamation-triangle me-1"></i>Diferencias detectadas:</strong>
+                            <ul class="mb-0 mt-1 small">@foreach (var d in Model.Diferencias) { <li>@d</li> }</ul>
+                        </div>
+                    }
+                    <div class="small text-muted mb-1">Huella SHA-256 del contenido firmado:</div>
+                    <div class="huella">@c.Huella</div>
+                }
+            </div>
+        </div>
+        <div class="text-center mt-4">
+            <a asp-action="Index" class="btn btn-light border"><i class="bi bi-arrow-repeat me-1"></i>Verificar otro certificado</a>
+        </div>
+    </div>
+</div>

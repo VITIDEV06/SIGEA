@@ -1,0 +1,144 @@
+@model InicioVm
+@{
+    ViewData["Title"] = "Inicio";
+}
+
+<section class="hero hero-nexo">
+    <div class="container position-relative" style="z-index:1">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <span class="eyebrow mb-3"><i class="bi bi-shield-check"></i> Certificados con firma digital verificable</span>
+                <h1 class="mt-3 mb-3">Eventos académicos sin filas, sin papel y con certificados que <span class="text-gold">no se pueden falsificar</span>.</h1>
+                <p class="lead mb-4">SIGEA gestiona conferencias, talleres y congresos de principio a fin: inscripción en línea con cupos y lista de espera,
+                    entrada con código QR, control de asistencia en segundos y certificados PDF firmados digitalmente.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a asp-action="Eventos" class="btn btn-gold btn-lg"><i class="bi bi-calendar2-week me-2"></i>Ver próximos eventos</a>
+                    <a asp-controller="Verificar" asp-action="Index" class="btn btn-outline-light btn-lg"><i class="bi bi-qr-code-scan me-2"></i>Verificar un certificado</a>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="hero-card">
+                    <div class="row g-4 text-center">
+                        <div class="col-6"><div class="hero-stat">@Model.Resumen.TotalEventos</div><div class="hero-stat-label">eventos organizados</div></div>
+                        <div class="col-6"><div class="hero-stat">@Model.Resumen.TotalParticipantes</div><div class="hero-stat-label">participantes registrados</div></div>
+                        <div class="col-6"><div class="hero-stat">@Model.Resumen.CertificadosEmitidos</div><div class="hero-stat-label">certificados firmados</div></div>
+                        <div class="col-6"><div class="hero-stat">@Model.Resumen.SatisfaccionPromedio.ToString("0.0")<small class="fs-6">/5</small></div><div class="hero-stat-label">satisfacción promedio</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container solapa">
+    <div class="card">
+        <div class="card-body">
+            <form asp-action="Eventos" method="get" class="row g-2 align-items-center">
+                <div class="col-md-6">
+                    <div class="input-group input-group-lg">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input name="buscar" class="form-control" placeholder="Buscar eventos por tema o título..." maxlength="80" />
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <select name="categoria" class="form-select form-select-lg">
+                        <option value="">Todas las categorías</option>
+                        @foreach (var c in Model.Categorias)
+                        {
+                            <option value="@c.Id">@c.Nombre</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2 d-grid"><button class="btn btn-primary btn-lg">Buscar</button></div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<section class="seccion">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
+            <div>
+                <div class="kicker">Agenda</div>
+                <h2 class="seccion-titulo mb-0">Próximos eventos</h2>
+            </div>
+            <a asp-action="Eventos" class="btn btn-outline-primary">Ver todos <i class="bi bi-arrow-right ms-1"></i></a>
+        </div>
+        @if (Model.Proximos.Count == 0)
+        {
+            <div class="card"><div class="vacio"><i class="bi bi-calendar-x"></i>No hay eventos publicados por ahora. ¡Vuelva pronto!</div></div>
+        }
+        <div class="row g-4">
+            @foreach (var ev in Model.Proximos)
+            {
+                <div class="col-md-6 col-lg-4"><partial name="_TarjetaEvento" model="ev" /></div>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="seccion bg-white border-top border-bottom">
+    <div class="container">
+        <div class="text-center mb-5">
+            <div class="kicker">¿Por qué SIGEA?</div>
+            <h2 class="seccion-titulo">Las bondades del sistema</h2>
+            <p class="seccion-sub mx-auto">Diseñado con prácticas de seguridad de nivel bancario y una arquitectura limpia en capas.</p>
+        </div>
+        <div class="row g-4">
+            @{
+                (string Icono, string Titulo, string Texto)[] beneficios =
+                [
+                    ("bi-patch-check", "Certificados infalsificables", "Cada certificado se firma con RSA-2048/SHA-256. Cualquiera puede verificarlo escaneando su QR; si alguien altera un dato, el sistema lo marca como NO CONFIABLE."),
+                    ("bi-qr-code-scan", "Check-in en segundos", "Cada inscripción genera una entrada con un código QR único. La recepción registra la asistencia con la cámara del celular o un lector USB."),
+                    ("bi-hourglass-split", "Cupos y lista de espera", "Cuando el cupo se llena, las nuevas inscripciones pasan a lista de espera y se promueven automáticamente si alguien cancela."),
+                    ("bi-shield-lock", "Seguridad OWASP", "Contraseñas con PBKDF2 (210 000 iteraciones), bloqueo por intentos, tokens anti-CSRF, cabeceras CSP y validación de archivos."),
+                    ("bi-journal-text", "Trazabilidad inmutable", "Bitácora de auditoría independiente con estado anterior y posterior, encadenada por hash: si alguien borra un registro, se detecta."),
+                    ("bi-bar-chart-line", "Reportes y estadísticas", "Dashboard con indicadores, reportes paginados y exportación a Excel por categoría, mes, tipo de participante y satisfacción."),
+                ];
+            }
+            @foreach (var b in beneficios)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="beneficio">
+                        <div class="beneficio-icono"><i class="bi @b.Icono"></i></div>
+                        <h5>@b.Titulo</h5>
+                        <p>@b.Texto</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="seccion">
+    <div class="container">
+        <div class="row g-5 align-items-center">
+            <div class="col-lg-5">
+                <div class="kicker">Cómo funciona</div>
+                <h2 class="seccion-titulo mb-4">De la inscripción al certificado en 4 pasos</h2>
+                <div class="pasos">
+                    <div class="paso"><h6 class="mb-1">Regístrese e inscríbase</h6><p class="text-muted mb-0">Cree su cuenta con su cédula y elija los eventos de su interés.</p></div>
+                    <div class="paso"><h6 class="mb-1">Reciba su entrada QR</h6><p class="text-muted mb-0">Descárguela en PDF o muéstrela desde su celular.</p></div>
+                    <div class="paso"><h6 class="mb-1">Registre su asistencia</h6><p class="text-muted mb-0">La recepción escanea su código al llegar al evento.</p></div>
+                    <div class="paso"><h6 class="mb-1">Descargue su certificado</h6><p class="text-muted mb-0">Firmado digitalmente y verificable por cualquier empleador.</p></div>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="card p-4">
+                    <div class="row g-3 text-center">
+                        @foreach (var c in Model.Categorias)
+                        {
+                            <div class="col-6 col-md-4">
+                                <a asp-action="Eventos" asp-route-categoria="@c.Id" class="d-block p-3 rounded-3 border h-100 text-reset">
+                                    <span class="d-inline-grid rounded-3 mb-2" style="width:48px;height:48px;place-items:center;background:@(c.Color)22;color:@c.Color;font-size:1.4rem"><i class="bi @c.Icono"></i></span>
+                                    <div class="fw-bold">@c.Nombre</div>
+                                    <div class="small text-muted">@UI.Recortar(c.Descripcion, 50)</div>
+                                </a>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

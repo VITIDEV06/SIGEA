@@ -1,0 +1,67 @@
+@model Paginado<FilaParticipacion>
+@{
+    ViewData["Title"] = "Reportes";
+    var categorias = (List<Categoria>)ViewBag.Categorias;
+    DateTime? desde = ViewBag.Desde; DateTime? hasta = ViewBag.Hasta;
+    EstadoEvento? estado = ViewBag.Estado;
+}
+<div class="page-head">
+    <div><h1>Reportes</h1><div class="text-muted">Participación por evento con filtros, paginación y exportación a Excel.</div></div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="ExcelEstadisticas" class="btn btn-light border"><i class="bi bi-bar-chart-line me-1"></i>Estadísticas (Excel)</a>
+        <a asp-action="ExcelEncuestas" class="btn btn-light border"><i class="bi bi-chat-square-heart me-1"></i>Encuestas (Excel)</a>
+    </div>
+</div>
+<form method="get" class="filtros row g-2 align-items-end">
+    <div class="col-md-2"><label class="form-label">Desde</label><input type="date" name="desde" value="@desde?.ToString("yyyy-MM-dd")" class="form-control" /></div>
+    <div class="col-md-2"><label class="form-label">Hasta</label><input type="date" name="hasta" value="@hasta?.ToString("yyyy-MM-dd")" class="form-control" /></div>
+    <div class="col-md-3">
+        <label class="form-label">Categoría</label>
+        <select name="categoriaId" class="form-select">
+            <option value="">Todas</option>
+            @foreach (var c in categorias) { <option value="@c.Id" selected="@(ViewBag.CategoriaId == c.Id)">@c.Nombre</option> }
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label class="form-label">Estado</label>
+        <select name="estado" class="form-select">
+            <option value="">Todos</option>
+            @foreach (var e in Enum.GetValues<EstadoEvento>()) { <option value="@e" selected="@(estado == e)">@e.Nombre()</option> }
+        </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+        <button class="btn btn-primary flex-fill"><i class="bi bi-funnel me-1"></i>Filtrar</button>
+        <a asp-action="ExcelParticipacion" asp-route-desde="@desde?.ToString("yyyy-MM-dd")" asp-route-hasta="@hasta?.ToString("yyyy-MM-dd")" asp-route-categoriaId="@ViewBag.CategoriaId" asp-route-estado="@estado" class="btn btn-success flex-fill"><i class="bi bi-file-earmark-excel me-1"></i>Excel</a>
+    </div>
+</form>
+<div class="card table-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr><th>Evento</th><th>Fecha</th><th>Estado</th><th class="text-center">Cupo</th><th class="text-center">Inscritos</th><th class="text-center">Espera</th><th class="text-center">Asistentes</th><th class="text-center">% Asist.</th><th class="text-center">Certif.</th><th class="text-center">Satisf.</th></tr>
+            </thead>
+            <tbody>
+                @if (Model.Items.Count == 0) { <tr><td colspan="10"><div class="vacio"><i class="bi bi-clipboard-data"></i>Sin datos para los filtros seleccionados</div></td></tr> }
+                @foreach (var f in Model.Items)
+                {
+                    <tr>
+                        <td><a asp-controller="Eventos" asp-action="Detalle" asp-route-id="@f.EventoId" class="fw-semibold text-dark">@UI.Recortar(f.Titulo, 50)</a><div class="small text-muted"><code>@f.Codigo</code> · @f.Categoria</div></td>
+                        <td class="small text-nowrap">@UI.Fecha(f.Fecha)</td>
+                        <td><span class="badge @UI.Badge(f.Estado)">@f.Estado.Nombre()</span></td>
+                        <td class="text-center">@f.Cupo</td>
+                        <td class="text-center">@f.Inscritos</td>
+                        <td class="text-center">@f.ListaEspera</td>
+                        <td class="text-center">@f.Asistentes</td>
+                        <td class="text-center" style="min-width:90px">
+                            @f.PorcentajeAsistencia.ToString("0.#")%
+                            <div class="cupo-barra"><span style="width:@f.PorcentajeAsistencia.ToString("0", System.Globalization.CultureInfo.InvariantCulture)%"></span></div>
+                        </td>
+                        <td class="text-center">@f.Certificados</td>
+                        <td class="text-center">@(f.Satisfaccion.HasValue ? f.Satisfaccion.Value.ToString("0.0") + " ★" : "—")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <partial name="_Paginacion" model="Model" />
+</div>

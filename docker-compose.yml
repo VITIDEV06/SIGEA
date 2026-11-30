@@ -1,0 +1,87 @@
+# =====================================================================
+#  SIGEA · Despliegue con Docker Compose
+#    cp .env.example .env      (y cambie las claves)
+#    docker compose up -d --build
+#    docker compose --profile https up -d   (con HTTPS automático vía Caddy)
+#  Guía completa: docs/deployment/despliegue.md
+# =====================================================================
+name: sigea
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest   # imagen x64 (no hay versión ARM)
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Express"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Defina MSSQL_SA_PASSWORD en .env}
+    volumes:
+      - sqldata:/var/opt/mssql
+      - respaldos:/var/opt/sigea/respaldos
+    depends_on:
+      permisos:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' -b -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  # Prepara la carpeta de respaldos compartida: SQL Server (UID 10001) escribe el .bak y SIGEA (grupo 1654) lo lee.
+  permisos:
+    image: busybox:1.37
+    command: ["sh", "-c", "chown 10001:1654 /respaldos && chmod 2775 /respaldos"]
+    volumes:
+      - respaldos:/respaldos
+    restart: "no"
+
+  sigea:
+    build: .
+    image: sigea:latest
+    restart: unless-stopped
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__SigeaDb: "Server=sqlserver,1433;Database=SIGEA;User Id=sa;Password=${MSSQL_SA_PASSWORD};Encrypt=True;TrustServerCertificate=True;MultipleActiveResultSets=True"
+      Sigea__UrlBase: ${SIGEA_URL_BASE:-http://localhost:8080}
+      Sigea__CargarDatosDemo: ${SIGEA_DATOS_DEMO:-false}
+      Sigea__AdminPasswordInicial: ${SIGEA_ADMIN_PASSWORD:-}
+      Sigea__NombreInstitucion: ${SIGEA_INSTITUCION:-Universidad Nexo}
+      Sigea__NombreUnidad: ${SIGEA_UNIDAD:-Coordinación de Eventos Académicos}
+      Sigea__CarpetaRespaldos: /var/opt/sigea/respaldos
+    volumes:
+      - appdata:/app/App_Data              # llaves RSA de firma + llaves de Data Protection (PRIVADO)
+      - uploads:/app/wwwroot/uploads       # imágenes de eventos y ponentes
+      - respaldos:/var/opt/sigea/respaldos
+    # Red explícita: si una plataforma (p. ej. Dokploy) agrega la red de su proxy al servicio,
+    # SIGEA sigue conectado a "default" y por lo tanto a SQL Server.
+    networks:
+      - default
+    ports:
+      - "127.0.0.1:${SIGEA_PUERTO:-8080}:8080"   # solo local: exponga a Internet a través del proxy HTTPS
+
+  caddy:
+    image: caddy:2
+    profiles: ["https"]
+    restart: unless-stopped
+    depends_on:
+      - sigea
+    environment:
+      SIGEA_DOMINIO: ${SIGEA_DOMINIO:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  sqldata:
+  appdata:
+  uploads:
+  respaldos:
+  caddy_data:
+  caddy_config:

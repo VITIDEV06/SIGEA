@@ -1,0 +1,56 @@
+@model Paginado<Certificado>
+@{
+    ViewData["Title"] = "Certificados";
+    var eventos = (List<Evento>)ViewBag.Eventos;
+}
+<div class="page-head">
+    <div><h1>Certificados digitales</h1><div class="text-muted">Firmados con RSA-2048 / SHA-256. Cualquier persona puede verificarlos en <a asp-area="" asp-controller="Verificar" asp-action="Index" target="_blank">/verificar</a>.</div></div>
+</div>
+<form method="get" class="filtros row g-2 align-items-end">
+    <div class="col-md-6"><label class="form-label">Buscar</label><input name="buscar" value="@ViewBag.Buscar" class="form-control" placeholder="Folio, cédula o nombre" maxlength="80" /></div>
+    <div class="col-md-4">
+        <label class="form-label">Evento</label>
+        <select name="eventoId" class="form-select" data-autoenviar>
+            <option value="">Todos los eventos finalizados</option>
+            @foreach (var e in eventos) { <option value="@e.Id" selected="@(ViewBag.EventoId == e.Id)">@e.Titulo</option> }
+        </select>
+    </div>
+    <div class="col-md-2 d-grid"><button class="btn btn-primary"><i class="bi bi-funnel me-1"></i>Filtrar</button></div>
+</form>
+<div class="card table-card">
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead><tr><th>Folio</th><th>Participante</th><th>Evento</th><th>Emisión</th><th>Huella SHA-256</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead>
+            <tbody>
+                @if (Model.Items.Count == 0) { <tr><td colspan="7"><div class="vacio"><i class="bi bi-patch-question"></i>No hay certificados emitidos</div></td></tr> }
+                @foreach (var c in Model.Items)
+                {
+                    var p = c.Inscripcion!.Participante!;
+                    <tr>
+                        <td><code>@c.Folio</code></td>
+                        <td>@p.NombreCompleto<div class="small text-muted">@p.Cedula</div></td>
+                        <td class="small">@UI.Recortar(c.Inscripcion.Evento!.Titulo, 45)</td>
+                        <td class="small text-nowrap">@UI.FechaHora(c.FechaEmision)</td>
+                        <td><span class="huella small" title="@c.Huella">@(c.Huella.Length > 16 ? c.Huella[..16] + "…" : c.Huella)</span></td>
+                        <td>
+                            @if (c.Revocado) { <span class="badge text-bg-danger" title="@c.MotivoRevocacion"><i class="bi bi-slash-circle me-1"></i>Revocado</span> }
+                            else { <span class="badge text-bg-success"><i class="bi bi-patch-check me-1"></i>Vigente</span> }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a asp-area="" asp-controller="Verificar" asp-action="Index" asp-route-folio="@c.Folio" target="_blank" class="btn btn-sm btn-light border" title="Verificar públicamente"><i class="bi bi-shield-check"></i></a>
+                            <a asp-action="Pdf" asp-route-folio="@c.Folio" class="btn btn-sm btn-light border" title="Descargar PDF"><i class="bi bi-file-earmark-pdf"></i></a>
+                            @if (!c.Revocado)
+                            {
+                                <form asp-action="Revocar" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@c.Id" /><input type="hidden" name="motivo" />
+                                    <button class="btn btn-sm btn-outline-danger" title="Revocar certificado" data-requiere-motivo="1"><i class="bi bi-slash-circle"></i></button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <partial name="_Paginacion" model="Model" />
+</div>

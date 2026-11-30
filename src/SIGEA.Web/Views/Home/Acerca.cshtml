@@ -1,0 +1,82 @@
+@{
+    ViewData["Title"] = "Acerca de SIGEA";
+}
+<section class="hero hero-nexo" style="padding:4rem 0 5rem">
+    <div class="container position-relative" style="z-index:1">
+        <span class="eyebrow mb-3"><i class="bi bi-info-circle"></i> Acerca del sistema</span>
+        <h1 class="mt-3">¿Por qué una institución necesita SIGEA?</h1>
+        <p class="lead">Organizar eventos académicos con hojas de cálculo y listas en papel provoca filas, errores en los certificados y,
+            sobre todo, certificados fáciles de falsificar. SIGEA resuelve el ciclo completo con seguridad y trazabilidad.</p>
+    </div>
+</section>
+
+<div class="container solapa pb-5">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-body p-4">
+                    <h2 class="h4">Alcance del sistema</h2>
+                    <p class="text-muted">SIGEA cubre la gestión de eventos académicos de una facultad o universidad:</p>
+                    <ul class="mb-0">
+                        <li><strong>Catálogos:</strong> categorías de evento y ponentes (con fotografía).</li>
+                        <li><strong>Eventos:</strong> registro con galería de imágenes, ponentes, cupo, horas académicas y máquina de estados (Borrador → Publicado → En curso → Finalizado / Cancelado).</li>
+                        <li><strong>Inscripciones:</strong> registro público de participantes, control de cupo, lista de espera automática y detección de choques de horario.</li>
+                        <li><strong>Asistencia:</strong> entrada PDF con código QR y check-in con la cámara o un lector USB.</li>
+                        <li><strong>Certificados:</strong> emisión masiva en PDF firmado digitalmente, verificación pública por QR y revocación.</li>
+                        <li><strong>Encuestas:</strong> evaluación de satisfacción del participante tras el evento.</li>
+                        <li><strong>Reportes:</strong> dashboard con indicadores y exportación a Excel.</li>
+                        <li><strong>Seguridad:</strong> usuarios, roles con permisos por módulo, bitácora de auditoría y registro de errores.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body p-4">
+                    <h2 class="h4 mb-3">Seguridad de grado bancario</h2>
+                    <div class="row g-3">
+                        <div class="col-md-6"><h6><i class="bi bi-shield-check text-primary me-2"></i>OWASP Top 10</h6><p class="small text-muted">Consultas parametrizadas (A03), control de acceso por módulo y por propietario (A01), hash PBKDF2 y bloqueo de cuenta (A07), cabeceras CSP y anti-CSRF (A05), registro de eventos de seguridad (A09).</p></div>
+                        <div class="col-md-6"><h6><i class="bi bi-link-45deg text-primary me-2"></i>Trazabilidad inmutable</h6><p class="small text-muted">Bitácora independiente con quién, cuándo, desde qué IP y el estado anterior/posterior de cada registro, encadenada por hash SHA-256.</p></div>
+                        <div class="col-md-6"><h6><i class="bi bi-key text-primary me-2"></i>Integridad criptográfica</h6><p class="small text-muted">Los certificados se firman con RSA-2048. La verificación detecta cualquier alteración de los datos después de la firma (no repudio).</p></div>
+                        <div class="col-md-6"><h6><i class="bi bi-diagram-3 text-primary me-2"></i>Arquitectura basada en contratos</h6><p class="small text-muted">Un único contrato <code>ICryptoService</code> unifica hash de contraseñas, firma digital y huellas de integridad: el algoritmo se puede cambiar sin tocar la lógica de negocio.</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card mb-4">
+                <div class="card-body p-4">
+                    <h2 class="h5">Tecnología</h2>
+                    <ul class="list-unstyled small mb-0">
+                        <li class="mb-2"><i class="bi bi-filetype-cs text-primary me-2"></i>C# 14 · .NET 10 · ASP.NET Core MVC</li>
+                        <li class="mb-2"><i class="bi bi-database text-primary me-2"></i>SQL Server · Entity Framework Core</li>
+                        <li class="mb-2"><i class="bi bi-bootstrap text-primary me-2"></i>Bootstrap 5 · Chart.js</li>
+                        <li class="mb-2"><i class="bi bi-file-earmark-pdf text-primary me-2"></i>QuestPDF · ClosedXML (Excel)</li>
+                        <li class="mb-2"><i class="bi bi-qr-code text-primary me-2"></i>QRCoder · html5-qrcode</li>
+                        <li><i class="bi bi-image text-primary me-2"></i>SkiaSharp (miniaturas)</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card mb-4 overflow-hidden">
+                <div class="card-body p-4 d-flex gap-3 align-items-center">
+                    <img src="~/assets/branding/nexo-icon.png" width="72" height="71" class="rounded-3 flex-shrink-0" alt="NEXO, mascota de SIGEA" />
+                    <div>
+                        <h2 class="h5 mb-1">Desarrollo</h2>
+                        <p class="small text-muted mb-2">SIGEA es un proyecto personal diseñado y desarrollado por <strong>Victor Montes</strong>.</p>
+                        <a class="small fw-semibold" href="https://github.com/VITIDEV06" target="_blank" rel="noopener"><i class="bi bi-github me-1"></i>github.com/VITIDEV06</a>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-body p-4">
+                    <h2 class="h5">Contacto</h2>
+                    <p class="small text-muted">Coordinación de Eventos Académicos</p>
+                    <ul class="list-unstyled small mb-0">
+                        <li class="mb-2"><i class="bi bi-geo-alt text-primary me-2"></i>Campus Nexo, Edificio 1</li>
+                        <li class="mb-2"><i class="bi bi-envelope text-primary me-2"></i>eventos@sigea.local</li>
+                        <li><i class="bi bi-clock text-primary me-2"></i>Lunes a viernes, 8:00 a.m. – 4:00 p.m.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,25 @@
+# Contexto mínimo para la imagen: solo código fuente
+**/bin/
+**/obj/
+**/.vs/
+**/.vscode/
+**/*.user
+**/node_modules/
+.git/
+.github/
+.claude/
+_privado-academico/
+docs/
+branding/
+database/
+tests/
+**/App_Data/
+**/*.bak
+**/*.mdf
+**/*.ldf
+**/*.pem
+**/*.pfx
+.env
+docker-compose*.yml
+Dockerfile
+README.md

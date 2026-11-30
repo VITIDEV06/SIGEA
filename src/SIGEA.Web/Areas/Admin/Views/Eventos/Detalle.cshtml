@@ -1,0 +1,140 @@
+@model Evento
+@{
+    ViewData["Title"] = Model.Titulo;
+    var transiciones = (IReadOnlyList<EstadoEvento>)ViewBag.Transiciones;
+    int disponibles = ViewBag.Disponibles;
+    var ins = Model.Inscripciones;
+    int Cuenta(EstadoInscripcion e) => ins.Count(i => i.Estado == e);
+    var flujo = new[] { EstadoEvento.Borrador, EstadoEvento.Publicado, EstadoEvento.EnCurso, EstadoEvento.Finalizado };
+    var indice = Array.IndexOf(flujo, Model.Estado);
+    var imagenes = Model.Imagenes.OrderByDescending(i => i.EsPrincipal).ThenBy(i => i.Orden).ToList();
+    var editable = Model.Estado is not (EstadoEvento.Finalizado or EstadoEvento.Cancelado);
+}
+<div class="page-head">
+    <div>
+        <nav class="migas small"><a asp-action="Index"><i class="bi bi-arrow-left me-1"></i>Eventos</a></nav>
+        <h1>@Model.Titulo</h1>
+        <div class="text-muted small"><code>@Model.Codigo</code> · @Model.Categoria?.Nombre · @UI.Rango(Model.FechaInicio, Model.FechaFin)</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-area="" asp-controller="Home" asp-action="Evento" asp-route-id="@Model.Id" class="btn btn-light border" target="_blank"><i class="bi bi-box-arrow-up-right me-1"></i>Ver público</a>
+        @if (editable) { <a asp-action="Editar" asp-route-id="@Model.Id" class="btn btn-light border"><i class="bi bi-pencil me-1"></i>Editar</a> }
+        @if (User.Puede(Modulo.Inscripciones)) { <a asp-controller="Inscripciones" asp-action="Index" asp-route-eventoId="@Model.Id" class="btn btn-primary"><i class="bi bi-card-checklist me-1"></i>Inscritos (@ins.Count(i => i.Estado != EstadoInscripcion.Cancelada))</a> }
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body d-flex flex-wrap gap-3 justify-content-between align-items-center">
+        <div class="estado-flujo">
+            @if (Model.Estado == EstadoEvento.Cancelado)
+            {
+                <span class="paso-estado" style="background:#FDECEC;color:#C0392B"><i class="bi bi-x-octagon me-1"></i>Cancelado: @Model.MotivoCancelacion</span>
+            }
+            else
+            {
+                @for (var k = 0; k < flujo.Length; k++)
+                {
+                    <span class="paso-estado @(k < indice ? "hecho" : k == indice ? "actual" : "")"><i class="bi @UI.Icono(flujo[k]) me-1"></i>@flujo[k].Nombre()</span>
+                    @if (k < flujo.Length - 1) { <i class="bi bi-chevron-right text-muted"></i> }
+                }
+            }
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            @foreach (var t in transiciones)
+            {
+                <form asp-action="Estado" asp-route-id="@Model.Id" method="post" data-confirmar="@(t == EstadoEvento.Cancelado ? null : $"¿Cambiar el estado del evento a «{t.Nombre()}»?")">
+                    <input type="hidden" name="estado" value="@t" />
+                    <input type="hidden" name="motivo" />
+                    <button class="btn btn-sm @(t == EstadoEvento.Cancelado ? "btn-outline-danger" : t == EstadoEvento.Borrador ? "btn-light border" : "btn-primary")"
+                            data-requiere-motivo="@(t == EstadoEvento.Cancelado ? "1" : null)">
+                        <i class="bi @UI.Icono(t) me-1"></i>@(t switch { EstadoEvento.Publicado => "Publicar", EstadoEvento.EnCurso => "Iniciar", EstadoEvento.Finalizado => "Finalizar", EstadoEvento.Cancelado => "Cancelar evento", _ => "Volver a borrador" })
+                    </button>
+                </form>
+            }
+            @if (Model.Estado == EstadoEvento.Finalizado && User.Puede(Modulo.Certificados))
+            {
+                var pendientes = ins.Count(i => i.Estado == EstadoInscripcion.Asistio);
+                <form asp-action="EmitirCertificados" asp-route-id="@Model.Id" method="post" data-confirmar="Se firmarán digitalmente los certificados de todos los asistentes que aún no lo tengan. ¿Continuar?">
+                    <button class="btn btn-sm btn-gold"><i class="bi bi-patch-check me-1"></i>Emitir certificados (@pendientes asistentes)</button>
+                </form>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-6 col-lg"><div class="card kpi"><div class="kpi-icono ic-azul"><i class="bi bi-people"></i></div><div><div class="kpi-valor">@(Cuenta(EstadoInscripcion.Confirmada) + Cuenta(EstadoInscripcion.Asistio) + Cuenta(EstadoInscripcion.Ausente))<small class="fs-6 text-muted">/@Model.Cupo</small></div><div class="kpi-label">Inscritos · @disponibles libres</div></div></div></div>
+    <div class="col-6 col-lg"><div class="card kpi"><div class="kpi-icono ic-dorado"><i class="bi bi-hourglass-split"></i></div><div><div class="kpi-valor">@Cuenta(EstadoInscripcion.ListaEspera)</div><div class="kpi-label">En lista de espera</div></div></div></div>
+    <div class="col-6 col-lg"><div class="card kpi"><div class="kpi-icono ic-verde"><i class="bi bi-person-check"></i></div><div><div class="kpi-valor">@Cuenta(EstadoInscripcion.Asistio)</div><div class="kpi-label">Asistieron</div></div></div></div>
+    <div class="col-6 col-lg"><div class="card kpi"><div class="kpi-icono ic-rojo"><i class="bi bi-person-x"></i></div><div><div class="kpi-valor">@Cuenta(EstadoInscripcion.Ausente)</div><div class="kpi-label">Ausentes</div></div></div></div>
+</div>
+
+<div class="row g-3">
+    <div class="col-xl-8">
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-images me-2 text-primary"></i>Galería (@imagenes.Count imágenes)</span>
+                @if (editable) { <a asp-action="Editar" asp-route-id="@Model.Id" class="btn btn-sm btn-light border"><i class="bi bi-upload me-1"></i>Agregar imágenes</a> }
+            </div>
+            <div class="card-body">
+                @if (imagenes.Count < EventoService.MinimoImagenesParaPublicar)
+                {
+                    <div class="alert alert-warning small"><i class="bi bi-exclamation-triangle me-1"></i>Agregue al menos @EventoService.MinimoImagenesParaPublicar imágenes para poder publicar el evento.</div>
+                }
+                <div class="row g-3">
+                    @foreach (var img in imagenes)
+                    {
+                        <div class="col-6 col-md-4">
+                            <div class="thumb-galeria">
+                                <a href="@img.Ruta" target="_blank" title="Ver imagen completa"><img src="@img.ThumbRuta" alt="Imagen del evento" /></a>
+                                @if (img.EsPrincipal) { <span class="badge text-bg-warning principal"><i class="bi bi-star-fill me-1"></i>Principal</span> }
+                                @if (editable)
+                                {
+                                    <div class="acciones">
+                                        @if (!img.EsPrincipal)
+                                        {
+                                            <form asp-action="Principal" asp-route-id="@img.Id" asp-route-eventoId="@Model.Id" method="post"><button class="btn btn-sm btn-light" title="Marcar como principal"><i class="bi bi-star"></i></button></form>
+                                        }
+                                        <form asp-action="EliminarImagen" asp-route-id="@img.Id" asp-route-eventoId="@Model.Id" method="post" data-confirmar="¿Eliminar esta imagen?"><button class="btn btn-sm btn-danger" title="Eliminar"><i class="bi bi-trash"></i></button></form>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header"><i class="bi bi-text-paragraph me-2 text-primary"></i>Descripción</div>
+            <div class="card-body"><p class="mb-0" style="white-space:pre-line">@Model.Descripcion</p></div>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card mb-3">
+            <div class="card-header">Datos del evento</div>
+            <div class="card-body">
+                <dl class="dl-datos mb-0">
+                    <dt>Modalidad</dt><dd><i class="bi @UI.Icono(Model.Modalidad) me-1"></i>@Model.Modalidad.Nombre()</dd>
+                    @if (Model.Lugar is not null) { <dt>Lugar</dt><dd>@Model.Lugar</dd> }
+                    @if (Model.EnlaceVirtual is not null) { <dt>Enlace</dt><dd class="text-break">@Model.EnlaceVirtual</dd> }
+                    <dt>Horas académicas</dt><dd>@Model.HorasAcademicas</dd>
+                    <dt>Registrado</dt><dd>@UI.FechaHora(Model.FechaCreacion)</dd>
+                    @if (Model.FechaModificacion.HasValue) { <dt>Última modificación</dt><dd>@UI.FechaHora(Model.FechaModificacion.Value)</dd> }
+                </dl>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header">Ponentes</div>
+            <ul class="list-group list-group-flush">
+                @foreach (var ep in Model.Ponentes)
+                {
+                    <li class="list-group-item ponente-mini">
+                        @if (ep.Ponente!.FotoThumbRuta is not null) { <img src="@ep.Ponente.FotoThumbRuta" class="avatar" alt="" /> } else { <span class="avatar">@UI.Iniciales(ep.Ponente.NombreCompleto)</span> }
+                        <div><div class="fw-semibold">@ep.Ponente.NombreCompleto</div><div class="small text-muted">@ep.Ponente.Especialidad</div></div>
+                    </li>
+                }
+                @if (Model.Ponentes.Count == 0) { <li class="list-group-item text-muted small">Sin ponentes asignados.</li> }
+            </ul>
+        </div>
+    </div>
+</div>

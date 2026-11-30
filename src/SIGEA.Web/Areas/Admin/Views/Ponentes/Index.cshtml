@@ -1,0 +1,48 @@
+@model Paginado<Ponente>
+@{
+    ViewData["Title"] = "Ponentes";
+    bool? activo = ViewBag.Activo;
+}
+<div class="page-head">
+    <div><h1>Ponentes</h1><div class="text-muted">Expositores que participan en los eventos.</div></div>
+    <a asp-action="Crear" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i>Nuevo ponente</a>
+</div>
+<form method="get" class="filtros row g-2 align-items-end">
+    <div class="col-md-7"><label class="form-label">Buscar</label><input name="buscar" value="@ViewBag.Buscar" class="form-control" placeholder="Nombre, especialidad o institución" maxlength="80" /></div>
+    <div class="col-md-3">
+        <label class="form-label">Estado</label>
+        <select name="activo" class="form-select" data-autoenviar>
+            <option value="">Todos</option>
+            <option value="true" selected="@(activo == true)">Activos</option>
+            <option value="false" selected="@(activo == false)">Inactivos</option>
+        </select>
+    </div>
+    <div class="col-md-2 d-grid"><button class="btn btn-primary"><i class="bi bi-funnel me-1"></i>Filtrar</button></div>
+</form>
+<div class="row g-3">
+    @if (Model.Items.Count == 0) { <div class="col-12"><div class="card"><div class="vacio"><i class="bi bi-person-video3"></i>Sin resultados</div></div></div> }
+    @foreach (var p in Model.Items)
+    {
+        <div class="col-md-6 col-xl-4">
+            <div class="card h-100 @(p.Activo ? "" : "opacity-50")">
+                <div class="card-body d-flex gap-3">
+                    @if (p.FotoThumbRuta is not null) { <img src="@p.FotoThumbRuta" class="avatar" style="width:72px;height:72px" alt="@p.NombreCompleto" /> }
+                    else { <span class="avatar" style="width:72px;height:72px;font-size:1.4rem">@UI.Iniciales(p.NombreCompleto)</span> }
+                    <div class="flex-fill">
+                        <div class="fw-bold">@p.NombreCompleto</div>
+                        <div class="small text-primary fw-semibold">@p.Especialidad</div>
+                        <div class="small text-muted mb-2">@p.Institucion</div>
+                        <div class="d-flex gap-1">
+                            <a asp-action="Detalle" asp-route-id="@p.Id" class="btn btn-sm btn-light border"><i class="bi bi-eye"></i></a>
+                            <a asp-action="Editar" asp-route-id="@p.Id" class="btn btn-sm btn-light border"><i class="bi bi-pencil"></i></a>
+                            <form asp-action="Estado" asp-route-id="@p.Id" asp-route-activo="@(!p.Activo)" method="post" data-confirmar="¿Cambiar el estado del ponente?">
+                                <button class="btn btn-sm @(p.Activo ? "btn-outline-danger" : "btn-outline-success")"><i class="bi @(p.Activo ? "bi-person-slash" : "bi-person-check")"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+<div class="card mt-3"><partial name="_Paginacion" model="Model" /></div>
