@@ -1,0 +1,163 @@
+/* =====================================================================
+   SIGEA · Documento de análisis y diseño (impresión con Chrome headless)
+   Carta, márgenes de 20 mm, encabezado y pie con número de página.
+   ===================================================================== */
+:root {
+  --ink: #1B2430;
+  --muted: #5B6676;
+  --line: #D5DCE4;
+  --soft: #F4F7FA;
+  --pri: #156082;
+  --pri50: #EAF3F8;
+  --pri100: #D3E6F0;
+  --navy: #15253A;
+  --gold: #B8892B;
+  --gold50: #FBF4E6;
+  --green: #1E7B4C;
+  --green50: #E7F4EC;
+  --red: #B42334;
+  --red50: #FBEAEC;
+}
+
+@page {
+  size: letter;
+  margin: 22mm 19mm 20mm 19mm;
+  @top-left { content: "SIGEA · Documentación de análisis y diseño"; font: 600 8pt "Segoe UI", sans-serif; color: #156082; vertical-align: bottom; padding-bottom: 3mm; }
+  @top-right { content: string(capitulo); font: 8pt "Segoe UI", sans-serif; color: #5B6676; vertical-align: bottom; padding-bottom: 3mm; }
+  @bottom-left { content: "SIGEA · Documentación de análisis y diseño"; font: 7.5pt "Segoe UI", sans-serif; color: #8a94a3; vertical-align: top; padding-top: 3mm; }
+  @bottom-right { content: "Página " counter(page) " de " counter(pages); font: 600 8pt "Segoe UI", sans-serif; color: #15253A; vertical-align: top; padding-top: 3mm; }
+}
+@page :first { margin: 0; @top-left { content: none; } @top-right { content: none; } @bottom-left { content: none; } @bottom-right { content: none; } }
+@page ancho {
+  size: letter landscape;
+  margin: 16mm 16mm 15mm 16mm;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; font-size: 10pt; line-height: 1.5; color: var(--ink); }
+
+/* ---------- Portada ---------- */
+.portada { height: 279.4mm; width: 215.9mm; position: relative; overflow: hidden; break-after: page; background: #fff; }
+.portada .franja { position: absolute; left: 0; top: 0; bottom: 0; width: 13mm; background: linear-gradient(180deg, var(--navy), var(--pri)); }
+.portada .franja::after { content: ""; position: absolute; right: -2.2mm; top: 0; bottom: 0; width: 2.2mm; background: var(--gold); }
+.portada .cab { position: absolute; left: 30mm; right: 20mm; top: 20mm; text-align: center; color: var(--navy); }
+.portada .cab .u { font-weight: 700; font-size: 12.5pt; letter-spacing: .06em; }
+.portada .cab .f { font-size: 10pt; margin-top: 1mm; }
+.portada .cab .d { font-size: 9.5pt; color: var(--muted); }
+.portada .cab .a { margin-top: 3mm; font-size: 10pt; font-weight: 600; color: var(--pri); letter-spacing: .04em; }
+.portada .logo { position: absolute; left: 30mm; right: 20mm; top: 66mm; text-align: center; }
+.portada .logo img { width: 128mm; }
+.portada .titulo { position: absolute; left: 30mm; right: 20mm; top: 138mm; text-align: center; }
+.portada .titulo .k { display: inline-block; font-size: 8.5pt; font-weight: 700; letter-spacing: .22em; color: var(--gold); text-transform: uppercase; border-top: 1px solid var(--gold); border-bottom: 1px solid var(--gold); padding: 1.2mm 4mm; }
+.portada .titulo h1 { font-size: 25pt; line-height: 1.15; margin: 5mm 0 2mm; color: var(--navy); font-weight: 800; string-set: none; }
+.portada .titulo .s { font-size: 12pt; color: var(--pri); }
+.portada .ficha { position: absolute; left: 30mm; right: 20mm; bottom: 20mm; background: var(--navy); color: #fff; border-radius: 4mm; padding: 7mm 8mm; display: grid; grid-template-columns: 1fr 1fr; gap: 3.2mm 8mm; }
+.portada .ficha::before { content: ""; position: absolute; left: 8mm; right: 8mm; top: 0; height: 1.2mm; background: var(--gold); border-radius: 0 0 1mm 1mm; }
+.portada .ficha div { font-size: 9.5pt; line-height: 1.35; }
+.portada .ficha b { display: block; font-size: 7pt; letter-spacing: .14em; text-transform: uppercase; color: #E7C77F; font-weight: 700; }
+.portada .ficha .full { grid-column: 1 / -1; }
+.portada .nexo { position: absolute; right: 16mm; top: 150mm; width: 30mm; opacity: .95; }
+
+/* ---------- Estructura general ---------- */
+.pagina-nueva { break-before: page; }
+h1, h2, h3, h4 { color: var(--navy); line-height: 1.25; break-after: avoid; }
+h1.cap { string-set: capitulo content(text); font-size: 20pt; margin: 0 0 5mm; padding: 0 0 3mm; border-bottom: 2.5px solid var(--navy); position: relative; break-before: page; }
+h1.cap::after { content: ""; position: absolute; left: 0; bottom: -2.5px; width: 28mm; height: 2.5px; background: var(--gold); }
+h1.cap .n { color: var(--gold); margin-right: 3mm; }
+h2 { font-size: 13.5pt; margin: 7mm 0 2.5mm; color: var(--pri); }
+h2 .n { color: var(--navy); margin-right: 2mm; }
+h3 { font-size: 11pt; margin: 5mm 0 2mm; }
+p { margin: 0 0 2.6mm; text-align: justify; hyphens: auto; }
+ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+li { margin: 0 0 1mm; }
+code, .mono { font-family: "Cascadia Code", Consolas, monospace; font-size: 8.6pt; background: #EEF2F6; padding: 0 1.2mm; border-radius: 1mm; color: #2A3B52; }
+a { color: var(--pri); text-decoration: none; }
+strong { color: var(--navy); }
+.muted { color: var(--muted); }
+.peq { font-size: 8.6pt; }
+.centro { text-align: center; }
+.sin-corte { break-inside: avoid; }
+
+/* ---------- Tablas ---------- */
+table { width: 100%; border-collapse: collapse; margin: 1.5mm 0 4.5mm; font-size: 8.8pt; line-height: 1.38; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th { background: var(--navy); color: #fff; text-align: left; font-weight: 600; padding: 1.8mm 2.2mm; font-size: 8.4pt; }
+th:first-child { border-top-left-radius: 1.5mm; }
+th:last-child { border-top-right-radius: 1.5mm; }
+td { padding: 1.6mm 2.2mm; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: break-word; }
+tbody tr:nth-child(even) td { background: #F8FAFC; }
+td.id, th.id { white-space: nowrap; font-weight: 700; color: var(--pri); width: 1%; }
+td.nw { white-space: nowrap; }
+table.ficha-cu { font-size: 9pt; margin-bottom: 6mm; }
+table.ficha-cu td { word-break: normal; }
+table.ficha-cu th.lado { width: 31mm; background: var(--pri50); color: var(--navy); border-bottom: 1px solid #fff; vertical-align: top; border-radius: 0; }
+table.ficha-cu td { background: #fff !important; }
+table.ficha-cu tr.cab th { background: var(--navy); color: #fff; font-size: 10pt; padding: 2.4mm 3mm; border-radius: 1.5mm 1.5mm 0 0; }
+table.ficha-cu tr.cab th .cod { color: #E7C77F; margin-right: 2mm; }
+table.ficha-cu ol { margin: 0; padding-left: 5mm; }
+table.ficha-cu ol li { margin: 0 0 .6mm; }
+.tabla-compacta { font-size: 8.2pt; }
+.tabla-compacta td, .tabla-compacta th { padding: 1.1mm 1.6mm; }
+
+/* ---------- Etiquetas ---------- */
+.tag { display: inline-block; font-size: 7.4pt; font-weight: 700; padding: .2mm 1.6mm; border-radius: 4mm; white-space: nowrap; }
+.t-alta { background: var(--red50); color: var(--red); }
+.t-media { background: var(--gold50); color: #8a6519; }
+.t-baja { background: var(--pri50); color: var(--pri); }
+.t-ok { background: var(--green50); color: var(--green); }
+.si { color: var(--green); font-weight: 700; }
+.no { color: #b9c1cc; }
+.pendiente { display: inline-block; background: #FFF4D6; color: #8a5a00; border: 1px dashed #d9a520; padding: 0 2mm; border-radius: 1mm; font-weight: 600; }
+
+/* ---------- Figuras ---------- */
+figure { margin: 3mm 0 5mm; break-inside: avoid; }
+figure .lienzo { border: 1px solid var(--line); border-radius: 2mm; padding: 2mm; background: #fff; }
+figure svg { display: block; width: 100%; height: auto; }
+figure img { display: block; width: 100%; border-radius: 1.5mm; border: 1px solid var(--line); }
+figcaption { font-size: 8.6pt; color: var(--muted); margin-top: 1.8mm; text-align: center; }
+figcaption b { color: var(--navy); }
+.fig-ancha { page: ancho; break-before: page; break-after: page; }
+.fig-ancha figure { margin: 0; }
+.fig-ancha figure svg { max-height: 146mm; width: auto; max-width: 100%; margin: 0 auto; }
+.fig-ancha p { margin-bottom: 2mm; }
+.fig-ancha h2 { margin-top: 0; }
+.dos-col { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+.dos-col figure { margin: 0 0 3mm; }
+
+/* ---------- Cajas ---------- */
+.caja { border: 1px solid var(--line); border-left: 1.2mm solid var(--pri); background: var(--soft); border-radius: 1.5mm; padding: 3mm 4mm; margin: 2mm 0 4.5mm; break-inside: avoid; }
+.caja.oro { border-left-color: var(--gold); background: var(--gold50); }
+.caja.verde { border-left-color: var(--green); background: var(--green50); }
+.caja p:last-child, .caja ul:last-child { margin-bottom: 0; }
+.caja .t { font-weight: 700; color: var(--navy); margin-bottom: 1mm; display: block; }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin: 3mm 0 5mm; }
+.kpi { border: 1px solid var(--line); border-radius: 2mm; padding: 3mm; text-align: center; background: #fff; }
+.kpi .v { font-size: 18pt; font-weight: 800; color: var(--navy); line-height: 1.1; }
+.kpi .l { font-size: 8pt; color: var(--muted); }
+.kpi.o .v { color: var(--gold); }
+.kpi.p .v { color: var(--pri); }
+
+/* ---------- Resumen ---------- */
+.enlaces { display: grid; grid-template-columns: 1fr; gap: 2.5mm; margin: 4mm 0 5mm; }
+.enlace { display: grid; grid-template-columns: 34mm 1fr; align-items: center; border: 1px solid var(--line); border-radius: 2mm; overflow: hidden; }
+.enlace b { background: var(--navy); color: #fff; padding: 3mm; font-size: 8.8pt; height: 100%; }
+.enlace span { padding: 2mm 3.5mm; font-family: "Cascadia Code", Consolas, monospace; font-size: 8.8pt; word-break: break-all; }
+.palabras { font-size: 9pt; color: var(--muted); }
+
+/* ---------- Índice ---------- */
+.indice { break-after: page; }
+.indice h1 { font-size: 20pt; border-bottom: 2.5px solid var(--navy); padding-bottom: 3mm; margin: 0 0 4mm; }
+.indice ol { list-style: none; padding: 0; margin: 0; }
+.indice li { display: flex; align-items: baseline; margin: 0; padding: .55mm 0; font-size: 9.6pt; }
+.indice li.n1 { font-weight: 700; color: var(--navy); margin-top: 2.4mm; font-size: 10.4pt; }
+.indice li.n2 { padding-left: 7mm; color: #2f3d50; }
+.indice li .t { flex: 0 1 auto; }
+.indice li .pts { flex: 1 1 auto; border-bottom: 1px dotted #9aa6b5; margin: 0 2mm; transform: translateY(-1mm); }
+.indice li .p { flex: 0 0 auto; font-variant-numeric: tabular-nums; }
+.indice .num { display: inline-block; min-width: 9mm; color: var(--gold); }
+.indice li.n2 .num { color: var(--pri); min-width: 11mm; }
+
+/* ---------- Leyenda de diagramas ---------- */
+.leyenda { font-size: 8.4pt; color: var(--muted); }

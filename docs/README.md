@@ -2,6 +2,7 @@
 
 | Sección | Documento | Contenido |
 |---|---|---|
+| Análisis y diseño | [SIGEA_Documentacion_UML.pdf](analisis-y-diseno/SIGEA_Documentacion_UML.pdf) | Documento completo de 70 páginas: requisitos, casos de uso, 26 diagramas UML, diccionario de datos, seguridad, pruebas y trazabilidad. Diagramas en SVG y código generador en [analisis-y-diseno](analisis-y-diseno) |
 | Arquitectura | [arquitectura.md](architecture/arquitectura.md) | Introducción y alcance, arquitectura en capas, diagrama de clases con relaciones, contrato `ICryptoService` y diagrama de componentes |
 | | [modelo-dinamico.md](architecture/modelo-dinamico.md) | Diagramas de actividad, de estados (Evento e Inscripción) y de secuencia |
 | Desarrollo | [instalacion-local.md](development/instalacion-local.md) | Requisitos de hardware y software, paquetes y pasos de instalación |
@@ -13,7 +14,7 @@
 
 Recursos: [capturas](assets/screenshots) · [ejemplos generados por el sistema](examples) · [identidad visual](../branding)
 
-Los diagramas están escritos en [Mermaid](https://mermaid.js.org/) y GitHub los muestra directamente.
+Los diagramas de los documentos Markdown están escritos en [Mermaid](https://mermaid.js.org/) y GitHub los muestra directamente. Los del PDF de análisis y diseño son SVG generados con Python.
 
 ---
 

@@ -396,6 +396,7 @@ dotnet test
 
 | Documento | Contenido |
 |---|---|
+| [**Análisis y diseño (PDF)**](docs/analisis-y-diseno/SIGEA_Documentacion_UML.pdf) | Documento completo: requisitos, 30 casos de uso, 26 diagramas UML, diccionario de datos, pruebas y trazabilidad ([diagramas en SVG](docs/analisis-y-diseno/diagramas)) |
 | [Arquitectura](docs/architecture/arquitectura.md) | Alcance, capas, diagrama de clases, contrato criptográfico y componentes |
 | [Modelo dinámico](docs/architecture/modelo-dinamico.md) | Diagramas de actividad, estados y secuencia |
 | [Requisitos y casos de uso](docs/development/requisitos-y-casos-de-uso.md) | Requisitos funcionales y no funcionales, casos de uso |
