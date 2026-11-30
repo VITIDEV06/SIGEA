@@ -33,7 +33,7 @@
 
 ## 12. Pruebas
 
-`tests/SIGEA.Tests` contiene **55 pruebas automatizadas** (xUnit + EF Core InMemory):
+`tests/SIGEA.Tests` contiene **65 pruebas automatizadas** (xUnit + EF Core InMemory):
 
 | Archivo | Qué prueba |
 |---|---|
@@ -41,6 +41,7 @@
 | `ValidacionTests` | Sanitización XSS, formato de nombres y correos, *path traversal*, cédulas panameñas, política de contraseñas e imágenes disfrazadas (*magic bytes*). |
 | `ReglasNegocioTests` | Máquina de estados, mínimo 2 imágenes para publicar, ausentes al finalizar, cupo y lista de espera FIFO, duplicados, choque de horario, eventos del día para el check-in y control de acceso por objeto. |
 | `CertificadoTests` | Emisión con folio, firma y huella; verificación válida; detección de datos alterados en la BD y de contenido firmado manipulado; revocación; folio inexistente. |
+| `DashboardTests` | Clasificación por rango de edad (incluido el día exacto del cumpleaños), fecha nula o futura y cobertura de todos los rangos del gráfico. |
 
 ```powershell
 dotnet test

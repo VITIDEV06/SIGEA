@@ -22,7 +22,7 @@
 | **R16** | Se emiten certificados PDF **firmados digitalmente** (RSA-2048/SHA-256) con folio, código QR y huella SHA-256, de forma individual o masiva. Se pueden revocar con un motivo. | `CertificadoService` |
 | **R17** | Cualquier persona verifica un certificado en `/verificar/{folio}`. El sistema detecta si la firma es inválida o si los datos de la BD se alteraron después de firmar. | `VerificarController` |
 | **R18** | Solo quien asistió puede responder la encuesta de satisfacción. | `PortalController.Encuesta` |
-| **R19** | Dashboard con indicadores y 6 gráficos estadísticos. | `DashboardService`, `dashboard.js` |
+| **R19** | Dashboard con indicadores y 7 gráficos estadísticos (incluye participantes por sexo y por rango de edad). | `DashboardService`, `dashboard.js` |
 | **R20** | Reportes con filtros y **paginación**, exportables a **Excel**: participación, inscritos, participantes, estadísticas, encuestas y bitácora. | `ReporteExcelService` |
 | **R21** | Bitácora de auditoría con usuario, IP, fecha, valores antes y después en JSON, y **hash encadenado** verificable. | `AuditoriaInterceptor`, `RegistradorAuditoria` |
 | **R22** | Control de errores global: se guarda la evidencia en `ErrorLogs` y al usuario solo se le muestra un código de referencia. | `ManejadorErroresMiddleware` |
@@ -66,7 +66,7 @@
 | **Integridad / No repudio** | Certificados firmados con la llave privada de la institución; bitácora con hash encadenado. |
 | **Trazabilidad** | Todo INSERT, UPDATE y DELETE se registra automáticamente (interceptor de EF Core) con valores antes y después. |
 | **Disponibilidad** | Manejo global de errores (la app nunca muestra una pantalla de excepción), conexión verificable y respaldo desde el panel. |
-| **Mantenibilidad** | Capas, SOLID, DRY, servicios pequeños y 54 pruebas unitarias. |
+| **Mantenibilidad** | Capas, SOLID, DRY, servicios pequeños y 65 pruebas automatizadas. |
 | **Usabilidad** | Diseño *responsive*, mensajes claros, confirmaciones antes de acciones destructivas e indicadores visuales de estado. |
 | **Portabilidad** | .NET multiplataforma; la cadena de conexión está en un único archivo de configuración. |
 

@@ -54,6 +54,12 @@
         options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#EEF2F6' } }, x: { grid: { display: false }, ticks: { autoSkip: false, maxRotation: 30 } } } }
     });
 
+    crear('gEdad', {
+        type: 'bar',
+        data: { labels: d.edad.etiquetas, datasets: [{ label: 'Participantes', data: d.edad.valores, backgroundColor: '#B8892B', borderRadius: 8, maxBarThickness: 46 }] },
+        options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#EEF2F6' } }, x: { grid: { display: false } } } }
+    });
+
     crear('gSexo', {
         type: 'pie',
         data: { labels: d.sexo.etiquetas, datasets: [{ data: d.sexo.valores, backgroundColor: ['#156082', '#B8892B', '#9AA8B8'], borderWidth: 2, borderColor: '#fff' }] },

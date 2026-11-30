@@ -15,7 +15,8 @@ public record ResumenDashboard(
     double TasaAsistencia, int CertificadosEmitidos, double SatisfaccionPromedio, int EncuestasRespondidas,
     IReadOnlyList<Evento> ProximosEventos,
     SerieGrafico InscripcionesPorCategoria, SerieGrafico InscripcionesPorMes, SerieGrafico ParticipantesPorTipo,
-    SerieGrafico Satisfaccion, SerieGrafico TopEventos, SerieGrafico ParticipantesPorSexo);
+    SerieGrafico Satisfaccion, SerieGrafico TopEventos, SerieGrafico ParticipantesPorSexo,
+    SerieGrafico ParticipantesPorEdad);
 
 /// <summary>Fila del reporte de participación por evento (pantalla paginada + Excel).</summary>
 public record FilaParticipacion(int EventoId, string Codigo, string Titulo, string Categoria, DateTime Fecha, EstadoEvento Estado,
@@ -65,6 +66,9 @@ public class DashboardService(SigeaDbContext db) : IDashboardService
 
         var porTipo = await db.Participantes.AsNoTracking().GroupBy(p => p.Tipo).Select(g => new { g.Key, N = g.Count() }).ToListAsync();
         var porSexo = await db.Participantes.AsNoTracking().GroupBy(p => p.Sexo).Select(g => new { g.Key, N = g.Count() }).ToListAsync();
+        var nacimientos = await db.Participantes.AsNoTracking().Select(p => p.FechaNacimiento).ToListAsync();
+        var hoy = DateTime.Today;
+        var porEdad = RangosEdad.Select(r => (double)nacimientos.Count(n => RangoEdad(n, hoy) == r)).ToList();
 
         var top = await db.Eventos.AsNoTracking()
             .Select(e => new { e.Titulo, N = e.Inscripciones.Count(i => activos.Contains(i.Estado)) })
@@ -86,7 +90,28 @@ public class DashboardService(SigeaDbContext db) : IDashboardService
             new SerieGrafico(niveles.Select(n => n.Nombre()).ToList(), niveles.Select(n => (double)encuestas.Count(e => e.Satisfaccion == n)).ToList(),
                 ["#198754", "#20C997", "#FFC107", "#FD7E14", "#DC3545"]),
             new SerieGrafico(top.Select(x => x.Titulo.Length > 32 ? x.Titulo[..32] + "…" : x.Titulo).ToList(), top.Select(x => (double)x.N).ToList()),
-            new SerieGrafico(porSexo.Select(x => x.Key.Nombre()).ToList(), porSexo.Select(x => (double)x.N).ToList()));
+            new SerieGrafico(porSexo.Select(x => x.Key.Nombre()).ToList(), porSexo.Select(x => (double)x.N).ToList()),
+            new SerieGrafico(RangosEdad, porEdad));
+    }
+
+    /// <summary>Rangos de edad del gráfico «Participantes por edad» (en orden de presentación).</summary>
+    public static readonly IReadOnlyList<string> RangosEdad = ["Menos de 18", "18 a 24", "25 a 34", "35 a 44", "45 a 59", "60 o más", "Sin dato"];
+
+    /// <summary>Rango de edad cumplida a la fecha <paramref name="hoy"/>; «Sin dato» si no hay fecha de nacimiento válida.</summary>
+    public static string RangoEdad(DateTime? nacimiento, DateTime hoy)
+    {
+        if (nacimiento is null || nacimiento.Value.Date > hoy.Date) return "Sin dato";
+        var edad = hoy.Year - nacimiento.Value.Year;
+        if (nacimiento.Value.Date > hoy.Date.AddYears(-edad)) edad--;
+        return edad switch
+        {
+            < 18 => "Menos de 18",
+            < 25 => "18 a 24",
+            < 35 => "25 a 34",
+            < 45 => "35 a 44",
+            < 60 => "45 a 59",
+            _ => "60 o más"
+        };
     }
 
     public async Task<Paginado<FilaParticipacion>> ParticipacionAsync(DateTime? desde, DateTime? hasta, int? categoriaId, EstadoEvento? estado, int pagina, int tamano = 10)

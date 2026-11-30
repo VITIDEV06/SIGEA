@@ -8,7 +8,8 @@
         tipos = new { etiquetas = Model.ParticipantesPorTipo.Etiquetas, valores = Model.ParticipantesPorTipo.Valores },
         satisfaccion = new { etiquetas = Model.Satisfaccion.Etiquetas, valores = Model.Satisfaccion.Valores, colores = Model.Satisfaccion.Colores },
         top = new { etiquetas = Model.TopEventos.Etiquetas, valores = Model.TopEventos.Valores },
-        sexo = new { etiquetas = Model.ParticipantesPorSexo.Etiquetas, valores = Model.ParticipantesPorSexo.Valores }
+        sexo = new { etiquetas = Model.ParticipantesPorSexo.Etiquetas, valores = Model.ParticipantesPorSexo.Valores },
+        edad = new { etiquetas = Model.ParticipantesPorEdad.Etiquetas, valores = Model.ParticipantesPorEdad.Valores }
     });
 }
 <div class="page-head">
@@ -57,11 +58,16 @@
         <div class="card h-100"><div class="card-header"><i class="bi bi-gender-ambiguous me-2 text-primary"></i>Participantes por sexo</div><div class="card-body"><div class="grafico"><canvas id="gSexo"></canvas></div></div></div>
     </div>
 </div>
-<div class="row g-3">
+<div class="row g-3 mb-3">
+    <div class="col-xl-6">
+        <div class="card h-100"><div class="card-header"><i class="bi bi-people me-2 text-primary"></i>Participantes por edad</div><div class="card-body"><div class="grafico"><canvas id="gEdad"></canvas></div></div></div>
+    </div>
     <div class="col-xl-6">
         <div class="card h-100"><div class="card-header"><i class="bi bi-trophy me-2 text-primary"></i>Eventos con más inscritos</div><div class="card-body"><div class="grafico"><canvas id="gTop"></canvas></div></div></div>
     </div>
-    <div class="col-xl-6">
+</div>
+<div class="row g-3">
+    <div class="col-12">
         <div class="card h-100">
             <div class="card-header"><i class="bi bi-calendar-week me-2 text-primary"></i>Próximos eventos</div>
             <div class="list-group list-group-flush">

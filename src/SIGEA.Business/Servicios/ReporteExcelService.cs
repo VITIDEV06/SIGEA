@@ -138,6 +138,7 @@ public class ReporteExcelService(SigeaDbContext db, IDashboardService dashboard,
         Serie("Por mes", "Inscripciones por mes (últimos 12 meses)", res.InscripcionesPorMes, "Mes");
         Serie("Por tipo", "Participantes por tipo", res.ParticipantesPorTipo, "Tipo de participante");
         Serie("Por sexo", "Participantes por sexo", res.ParticipantesPorSexo, "Sexo");
+        Serie("Por edad", "Participantes por rango de edad", res.ParticipantesPorEdad, "Rango de edad");
         Serie("Satisfacción", "Distribución de satisfacción (encuestas)", res.Satisfaccion, "Nivel");
         Serie("Top eventos", "Eventos con más inscripciones", res.TopEventos, "Evento");
 

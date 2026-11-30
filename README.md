@@ -23,7 +23,7 @@ y **certificados PDF con firma digital que cualquiera puede verificar y nadie pu
 ![EF Core](https://img.shields.io/badge/EF_Core-10-512BD4)
 ![SQL Server](https://img.shields.io/badge/SQL_Server-2019+-CC2927?logo=microsoftsqlserver&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-listo-2496ED?logo=docker&logoColor=white)
-![Pruebas](https://img.shields.io/badge/pruebas-55_aprobadas-2EA44F)
+![Pruebas](https://img.shields.io/badge/pruebas-65_aprobadas-2EA44F)
 
 <br />
 
@@ -380,7 +380,7 @@ Además: anti-CSRF global, validación de imágenes por firma binaria y re-codif
 dotnet test
 ```
 
-55 pruebas automatizadas (xUnit + EF Core InMemory) que se ejecutan también en GitHub Actions en cada *push*:
+65 pruebas automatizadas (xUnit + EF Core InMemory) que se ejecutan también en GitHub Actions en cada *push*:
 
 | Suite | Cubre |
 |---|---|
@@ -388,6 +388,7 @@ dotnet test
 | `ValidacionTests` | Sanitización XSS, correos, cédulas, *path traversal*, política de contraseñas, imágenes disfrazadas |
 | `ReglasNegocioTests` | Máquina de estados, galería mínima, cupo, lista de espera FIFO, duplicados, choque de horario, acceso por objeto |
 | `CertificadoTests` | Emisión, firma, verificación, alteración en BD y en el contenido firmado, revocación |
+| `DashboardTests` | Clasificación de participantes por rango de edad para el dashboard y el reporte de estadísticas |
 
 ---
 
