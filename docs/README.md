@@ -3,6 +3,7 @@
 | Sección | Documento | Contenido |
 |---|---|---|
 | Análisis y diseño | [SIGEA_Documentacion_UML.pdf](analisis-y-diseno/SIGEA_Documentacion_UML.pdf) | Documento completo de 70 páginas: requisitos, casos de uso, 26 diagramas UML, diccionario de datos, seguridad, pruebas y trazabilidad. Diagramas en SVG y código generador en [analisis-y-diseno](analisis-y-diseno) |
+| Presentación | [SIGEA_Presentacion.pdf](presentacion/SIGEA_Presentacion.pdf) | Presentación del proyecto en 17 diapositivas, también en [PowerPoint](presentacion/SIGEA_Presentacion.pptx) |
 | Arquitectura | [arquitectura.md](architecture/arquitectura.md) | Introducción y alcance, arquitectura en capas, diagrama de clases con relaciones, contrato `ICryptoService` y diagrama de componentes |
 | | [modelo-dinamico.md](architecture/modelo-dinamico.md) | Diagramas de actividad, de estados (Evento e Inscripción) y de secuencia |
 | Desarrollo | [instalacion-local.md](development/instalacion-local.md) | Requisitos de hardware y software, paquetes y pasos de instalación |
